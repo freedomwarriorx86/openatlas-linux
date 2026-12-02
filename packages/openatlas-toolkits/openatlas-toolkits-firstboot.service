@@ -1,0 +1,15 @@
+[Unit]
+Description=Install OpenAtlas toolkits chosen in the installer
+ConditionPathExists=/var/lib/openatlas/toolkits/queue
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/atlas-toolkit run-queue
+TimeoutStartSec=2h
+# keep the queue if there was no network: the service runs again next boot
+SuccessExitStatus=0
+
+[Install]
+WantedBy=multi-user.target

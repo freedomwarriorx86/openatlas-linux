@@ -1,0 +1,14 @@
+/* OpenAtlas installer: dark space palette */
+QWidget { background-color: #0B1222; color: #EAF0FB; font-family: "Departure Mono", monospace; }
+#mainApp, #sidebarApp { background-color: #060912; }
+QPushButton { background-color: #1F2C47; color: #EAF0FB; border: 1px solid #5EEAD4; border-radius: 14px; padding: 6px 16px; }
+QPushButton:hover { background-color: #5EEAD4; color: #060912; }
+QPushButton:disabled { border-color: #1F2C47; color: #55627c; }
+QLineEdit, QComboBox, QListView, QTreeView, QTextBrowser, QSpinBox {
+  background-color: #060912; color: #EAF0FB; border: 1px solid #1F2C47; border-radius: 8px;
+  selection-background-color: #5EEAD4; selection-color: #060912; }
+QLineEdit:focus, QComboBox:focus { border-color: #5EEAD4; }
+QProgressBar { background-color: #060912; border: 1px solid #1F2C47; border-radius: 6px; text-align: center; }
+QProgressBar::chunk { background-color: #5EEAD4; border-radius: 6px; }
+QCheckBox::indicator:checked, QRadioButton::indicator:checked { background-color: #5EEAD4; }
+QLabel a { color: #FFB86B; }

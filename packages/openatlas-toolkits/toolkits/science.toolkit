@@ -1,0 +1,4 @@
+[Toolkit]
+Name=Science & Space
+Description=Astronomy and scientific computing: Stellarium, KStars, Astropy, NumPy, SciPy, pandas, Matplotlib, Jupyter, Octave, R.
+Packages=stellarium kstars python3-astropy python3-numpy python3-scipy python3-pandas python3-matplotlib python3-notebook octave R-core gnuplot

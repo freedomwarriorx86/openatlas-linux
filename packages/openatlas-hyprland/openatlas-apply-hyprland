@@ -1,0 +1,12 @@
+#!/bin/sh
+# Copy the OpenAtlas Hyprland defaults into the current user's ~/.config.
+# Existing files are backed up to ~/.config-backup-openatlas-<date>.
+set -e
+src=/etc/skel/.config
+bk="$HOME/.config-backup-openatlas-$(date +%Y%m%d-%H%M%S)"
+for d in hypr waybar fastfetch kitty mako wofi; do
+  if [ -e "$HOME/.config/$d" ]; then mkdir -p "$bk"; mv "$HOME/.config/$d" "$bk/"; fi
+  cp -a "$src/$d" "$HOME/.config/"
+done
+[ -d "$bk" ] && echo "Old configs saved in $bk"
+echo "OpenAtlas Hyprland defaults applied. Log out and pick 'Hyprland' at the login screen."

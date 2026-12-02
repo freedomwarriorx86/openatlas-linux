@@ -1,0 +1,20 @@
+[openatlas]
+name=OpenAtlas $releasever - $basearch
+baseurl=https://download.copr.fedorainfracloud.org/results/@OWNER@/openatlas/fedora-$releasever-$basearch/
+type=rpm-md
+enabled=1
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/@OWNER@/openatlas/pubkey.gpg
+repo_gpgcheck=0
+skip_if_unavailable=True
+
+[openatlas-hyprland]
+# Hyprland stack (Fedora's own hyprland package stopped at 0.45).
+name=Hyprland (sdegler Copr) $releasever - $basearch
+baseurl=https://download.copr.fedorainfracloud.org/results/sdegler/hyprland/fedora-$releasever-$basearch/
+type=rpm-md
+enabled=1
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/sdegler/hyprland/pubkey.gpg
+repo_gpgcheck=0
+skip_if_unavailable=True

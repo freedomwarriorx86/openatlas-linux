@@ -1,0 +1,7 @@
+[Toolkit]
+Name=NVIDIA driver
+Description=NVIDIA's proprietary graphics driver, for best gaming performance on NVIDIA cards. Uses the RPM Fusion repository.
+Requires=nvidia-gpu
+NonFreeRepos=rpmfusion-free rpmfusion-nonfree
+NonFreePackages=akmod-nvidia xorg-x11-drv-nvidia-cuda
+NonFreeNote=The NVIDIA driver is proprietary. The open-source nouveau/NVK driver already works without it.

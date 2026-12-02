@@ -1,0 +1,24 @@
+#!/bin/sh
+# livesys-hyprland: Hyprland specific setup for the OpenAtlas live session
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+mkdir -p /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/zz-live-autologin.conf << SDDM_EOF
+[Autologin]
+User=liveuser
+Session=hyprland.desktop
+Relogin=false
+SDDM_EOF
+
+# live-only Hyprland additions: open the installer and say hello
+mkdir -p /home/liveuser/.config/hypr
+cat > /home/liveuser/.config/hypr/user.lua << HYPR_EOF
+-- OpenAtlas live session
+hl.on("hyprland.start", function()
+    hl.exec_cmd("notify-send -i openatlas-logo-icon 'Welcome to OpenAtlas' 'SUPER+Return: terminal · SUPER+X: apps · SUPER+I: install'")
+    hl.exec_cmd("sleep 2; gtk-launch install-openatlas")
+end)
+hl.bind("SUPER + I", hl.dsp.exec_cmd("gtk-launch install-openatlas"))
+HYPR_EOF
+# no idle lock in the live session (liveuser has no password)
+rm -f /home/liveuser/.config/hypr/hypridle.conf

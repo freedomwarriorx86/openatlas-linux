@@ -1,0 +1,5 @@
+[Toolkit]
+Name=Development
+Description=Compilers, debuggers, languages (C/C++, Python, Node.js, Go, Rust, Java), containers and terminal tools, plus VSCodium.
+Packages=gcc gcc-c++ clang lldb gdb make cmake meson ninja-build git git-lfs gh python3-pip python3-devel pipx uv nodejs golang rust cargo rustup java-latest-openjdk-devel podman podman-compose toolbox distrobox neovim helix tmux ripgrep fd-find fzf bat jq httpie sqlite valgrind strace direnv just
+Flatpaks=com.vscodium.codium

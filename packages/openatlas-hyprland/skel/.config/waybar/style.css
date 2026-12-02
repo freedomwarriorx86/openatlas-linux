@@ -1,0 +1,132 @@
+/* OPENATLAS // command bar
+   teal #5EEAD4 · amber #FFB86B · violet #A78BFA · sky #7DD3FC
+   text #E8EEF8 · muted #97A6C2 · line #1F2C47 · bg #060912 · alert #FF8A80 */
+
+* {
+  font-family: "Departure Mono", "Font Awesome 7 Free", "Font Awesome 7 Brands", monospace;
+  font-size: 13px;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+}
+
+window#waybar {
+  background: rgba(6, 9, 18, 0.72);
+  border: 1px solid rgba(94, 234, 212, 0.28);
+  border-radius: 4px;
+  color: #E8EEF8;
+}
+
+tooltip {
+  background: rgba(6, 9, 18, 0.95);
+  border: 1px solid #5EEAD4;
+  border-radius: 3px;
+}
+tooltip label { color: #E8EEF8; }
+
+/* every module: a thin HUD cell */
+#image, #custom-brand, #workspaces, #window,
+#custom-lst, #clock, #custom-uplink,
+#custom-media, #tray, #idle_inhibitor, #cpu, #memory, #temperature, #disk,
+#backlight, #bluetooth, #network, #pulseaudio, #custom-keyboard, #battery, #custom-quit {
+  padding: 0 11px;
+  margin: 5px 0;
+  color: #97A6C2;
+  border-right: 1px solid rgba(31, 44, 71, 0.9);
+}
+
+/* ── brand ── */
+#image.logo { padding: 0 4px 0 12px; border-right: none; }
+#custom-brand {
+  font-family: "Unbounded";
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.4px;
+  color: #EAF0FB;
+  padding-left: 4px;
+  padding-right: 14px;
+  text-shadow: 0 0 6px rgba(94, 234, 212, 0.6);
+}
+
+/* ── workspaces ── */
+#workspaces { padding: 0 6px; }
+#workspaces button {
+  font-family: "Big Shoulders Stencil";
+  font-weight: 800;
+  font-size: 15px;
+  color: #5d6b88;
+  padding: 0 7px;
+  margin: 0 1px;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  transition: all 0.25s ease;
+}
+#workspaces button:hover {
+  color: #E8EEF8;
+  background: rgba(94, 234, 212, 0.08);
+  box-shadow: none;
+}
+#workspaces button.active {
+  color: #060912;
+  background: #5EEAD4;
+  border-bottom: 2px solid #FFB86B;
+  box-shadow: 0 0 10px rgba(94, 234, 212, 0.55);
+}
+#workspaces button.urgent { color: #060912; background: #FF8A80; }
+
+#window { color: #E8EEF8; letter-spacing: 1px; border-right: none; }
+window#waybar.empty #window { color: #5d6b88; }
+
+/* ── center: chrono ── */
+#custom-lst { color: #A78BFA; letter-spacing: 1px; border-left: 1px solid rgba(31, 44, 71, 0.9); }
+#clock {
+  font-family: "Doto";
+  font-weight: 900;
+  font-size: 17px;
+  letter-spacing: 2px;
+  color: #E8EEF8;
+  padding: 0 16px;
+  text-shadow: 0 0 8px rgba(94, 234, 212, 0.55);
+}
+#custom-uplink { color: #7DD3FC; letter-spacing: 1px; }
+
+/* ── telemetry ── */
+#custom-media { color: #F9A8D4; }
+#cpu { color: #5EEAD4; }
+#memory { color: #7DD3FC; }
+#temperature { color: #FFB86B; }
+#disk { color: #A78BFA; }
+#backlight { color: #FFB86B; }
+#bluetooth { color: #7DD3FC; }
+#network { color: #5EEAD4; }
+#pulseaudio { color: #E8EEF8; }
+#custom-keyboard { color: #97A6C2; }
+#battery { color: #5EEAD4; }
+#idle_inhibitor { color: #5d6b88; }
+#idle_inhibitor.activated { color: #FFB86B; }
+
+#cpu.warning, #memory.warning, #battery.warning { color: #FFB86B; }
+#cpu.critical, #memory.critical, #temperature.critical,
+#battery.critical:not(.charging), #network.disconnected, #pulseaudio.muted {
+  color: #FF8A80;
+}
+#battery.charging, #battery.plugged { color: #A78BFA; }
+
+@keyframes alert-blink {
+  to { color: #060912; background: #FF8A80; }
+}
+#battery.critical:not(.charging) {
+  animation: alert-blink 0.8s steps(12) infinite alternate;
+}
+
+/* ── power ── */
+#custom-quit {
+  color: #FF8A80;
+  padding: 0 14px 0 12px;
+  border-right: none;
+}
+#custom-quit:hover {
+  color: #060912;
+  background: #FF8A80;
+  border-radius: 3px;
+}

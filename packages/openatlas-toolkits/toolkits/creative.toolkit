@@ -1,0 +1,4 @@
+[Toolkit]
+Name=Creative
+Description=Graphics, 3D, video, audio and streaming: GIMP, Inkscape, Krita, Blender, Kdenlive, OBS Studio, Audacity, darktable.
+Packages=gimp inkscape krita blender kdenlive obs-studio audacity darktable

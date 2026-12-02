@@ -1,0 +1,8 @@
+# Fedora 45 build environment for OpenAtlas RPMs and live ISOs.
+FROM registry.fedoraproject.org/fedora:45
+RUN dnf -y install rpm-build rpmdevtools dnf-plugins-core createrepo_c \
+        lorax lorax-lmc-novirt pykickstart anaconda-tui \
+        make fdupes kf6-rpm-macros libicns-utils systemd-rpm-macros \
+        plymouth-theme-spinner python3 git curl \
+    && dnf clean all
+WORKDIR /work

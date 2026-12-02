@@ -1,0 +1,316 @@
+#!/usr/bin/python3
+"""atlas-toolkit: install OpenAtlas toolkits (bundles of apps for a purpose).
+
+  atlas-toolkit list
+  atlas-toolkit info gaming
+  atlas-toolkit install gaming development [--yes] [--nonfree | --free-only]
+  atlas-toolkit remove creative
+  atlas-toolkit gui                 # graphical picker
+  atlas-toolkit queue gaming ...    # install at next boot (used by the installer)
+
+Free software is installed straight away. Proprietary parts (marked NonFree*)
+are only installed after an explicit yes, or with --nonfree.
+"""
+import argparse, configparser, glob, os, pwd, shlex, shutil, subprocess, sys
+
+DEFS = os.environ.get("OPENATLAS_TOOLKITS_DIR", "/usr/share/openatlas/toolkits")
+STATE = os.environ.get("OPENATLAS_STATE_DIR", "/var/lib/openatlas/toolkits")
+QUEUE = os.path.join(STATE, "queue")
+RPMFUSION = "https://mirrors.rpmfusion.org/{0}/fedora/rpmfusion-{0}-release-{1}.noarch.rpm"
+FLATHUB = "https://dl.flathub.org/repo/flathub.flatpakrepo"
+
+C = {"t": "\033[38;2;94;234;212m", "a": "\033[38;2;255;184;107m", "d": "\033[2m", "b": "\033[1m", "0": "\033[0m"}
+if not sys.stdout.isatty():
+    C = {k: "" for k in C}
+
+
+class Toolkit:
+    def __init__(self, path):
+        cp = configparser.ConfigParser(interpolation=None, comment_prefixes=("#",), inline_comment_prefixes=None)
+        cp.read(path)
+        s = cp["Toolkit"]
+        self.id = os.path.basename(path).rsplit(".", 1)[0]
+        self.name = s.get("Name", self.id)
+        self.description = s.get("Description", "")
+        g = lambda k: s.get(k, "").split()
+        self.packages, self.flatpaks = g("Packages"), g("Flatpaks")
+        self.nf_packages, self.nf_flatpaks, self.nf_repos = g("NonFreePackages"), g("NonFreeFlatpaks"), g("NonFreeRepos")
+        self.nf_note = s.get("NonFreeNote", "")
+        self.requires = g("Requires")
+        self.post = s.get("PostInstall", "")
+
+    @property
+    def has_nonfree(self):
+        return bool(self.nf_packages or self.nf_flatpaks or self.nf_repos)
+
+    @property
+    def only_nonfree(self):
+        return self.has_nonfree and not (self.packages or self.flatpaks)
+
+    def available(self):
+        return all(CONDITIONS.get(r, lambda: False)() for r in self.requires)
+
+
+def nvidia_gpu():
+    for d in glob.glob("/sys/bus/pci/devices/*"):
+        try:
+            v = open(d + "/vendor").read().strip()
+            c = open(d + "/class").read().strip()
+        except OSError:
+            continue
+        if v == "0x10de" and c.startswith("0x03"):
+            return True
+    return False
+
+
+CONDITIONS = {"nvidia-gpu": nvidia_gpu}
+
+
+def load():
+    tks = {}
+    for p in sorted(glob.glob(os.path.join(DEFS, "*.toolkit"))):
+        t = Toolkit(p)
+        tks[t.id] = t
+    return tks
+
+
+def installed():
+    try:
+        return set(open(os.path.join(STATE, "installed")).read().split())
+    except OSError:
+        return set()
+
+
+def mark(ids, add=True):
+    os.makedirs(STATE, exist_ok=True)
+    cur = installed()
+    cur = cur | set(ids) if add else cur - set(ids)
+    with open(os.path.join(STATE, "installed"), "w") as f:
+        f.write("\n".join(sorted(cur)) + "\n")
+
+
+def run(cmd, check=True):
+    print(f"{C['d']}$ {' '.join(shlex.quote(c) for c in cmd)}{C['0']}", flush=True)
+    r = subprocess.run(cmd)
+    if check and r.returncode:
+        raise SystemExit(f"command failed ({r.returncode}): {cmd[0]}")
+    return r.returncode
+
+
+def need_root(argv):
+    if os.geteuid() == 0:
+        return
+    for helper in (["pkexec"], ["sudo"]):
+        if shutil.which(helper[0]):
+            os.execvp(helper[0], helper + [os.path.abspath(sys.argv[0])] + argv)
+    raise SystemExit("atlas-toolkit needs root to install software.")
+
+
+def target_user():
+    for var in ("OPENATLAS_USER", "SUDO_USER"):
+        if os.environ.get(var):
+            return os.environ[var]
+    uid = os.environ.get("PKEXEC_UID")
+    if uid:
+        return pwd.getpwuid(int(uid)).pw_name
+    users = sorted((p for p in pwd.getpwall() if 1000 <= p.pw_uid < 60000), key=lambda p: p.pw_uid)
+    return users[0].pw_name if users else "root"
+
+
+def ask(q, default=False):
+    if not sys.stdin.isatty():
+        return default
+    a = input(f"{q} [{'Y/n' if default else 'y/N'}] ").strip().lower()
+    return default if not a else a.startswith("y")
+
+
+def ensure_flathub():
+    if not shutil.which("flatpak"):
+        run(["dnf", "install", "-y", "flatpak"])
+    run(["flatpak", "remote-add", "--system", "--if-not-exists", "flathub", FLATHUB])
+
+
+def ensure_rpmfusion(repos):
+    rel = subprocess.run(["rpm", "-E", "%fedora"], capture_output=True, text=True).stdout.strip()
+    urls = [RPMFUSION.format(r.split("-", 1)[1], rel) for r in repos
+            if subprocess.run(["rpm", "-q", f"{r}-release"], capture_output=True).returncode]
+    if urls:
+        run(["dnf", "install", "-y"] + urls)
+
+
+def do_install(tks, ids, nonfree):
+    pk, fp, nf_pk, nf_fp, nf_repos, posts, done = [], [], [], [], [], [], []
+    for i in ids:
+        t = tks[i]
+        if not t.available():
+            print(f"{C['a']}skip{C['0']} {t.name}: not needed on this hardware ({', '.join(t.requires)})")
+            continue
+        done.append(i)
+        pk += t.packages; fp += t.flatpaks
+        if t.has_nonfree:
+            ok = nonfree
+            if ok is None:
+                print(f"\n{C['a']}{C['b']}{t.name}: proprietary software{C['0']}\n  {t.nf_note}")
+                items = t.nf_packages + t.nf_flatpaks
+                print(f"  {C['d']}{' '.join(items)}{C['0']}")
+                ok = ask("  Install these too?")
+            if ok:
+                nf_pk += t.nf_packages; nf_fp += t.nf_flatpaks; nf_repos += t.nf_repos
+        if t.post:
+            posts.append(t.post)
+    if nf_repos:
+        ensure_rpmfusion(sorted(set(nf_repos)))
+    rpms = list(dict.fromkeys(pk + nf_pk))
+    if rpms:
+        run(["dnf", "install", "-y", "--setopt=install_weak_deps=True"] + rpms)
+    flats = list(dict.fromkeys(fp + nf_fp))
+    if flats:
+        ensure_flathub()
+        run(["flatpak", "install", "--system", "-y", "--noninteractive", "flathub"] + flats)
+    env = dict(os.environ, OPENATLAS_USER=target_user())
+    for p in posts:
+        print(f"{C['d']}$ {p}{C['0']}")
+        subprocess.run(["sh", "-c", p], env=env)
+    mark(done)
+    print(f"\n{C['t']}Done:{C['0']} {', '.join(tks[i].name for i in done) or 'nothing to do'}")
+
+
+def do_remove(tks, ids):
+    pk, fp = [], []
+    for i in ids:
+        t = tks[i]
+        pk += t.packages + t.nf_packages
+        fp += t.flatpaks + t.nf_flatpaks
+    present = [p for p in dict.fromkeys(pk) if subprocess.run(["rpm", "-q", p], capture_output=True).returncode == 0]
+    if present:
+        run(["dnf", "remove", "-y"] + present, check=False)
+    if fp and shutil.which("flatpak"):
+        have = subprocess.run(["flatpak", "list", "--app", "--columns=application"], capture_output=True, text=True).stdout.split()
+        gone = [f for f in dict.fromkeys(fp) if f in have]
+        if gone:
+            run(["flatpak", "uninstall", "--system", "-y", "--noninteractive"] + gone, check=False)
+    mark(ids, add=False)
+
+
+def gui(tks):
+    if not shutil.which("zenity"):
+        raise SystemExit("zenity is not installed; use: atlas-toolkit install <name>")
+    have = installed()
+    rows = []
+    for t in tks.values():
+        if not t.available():
+            continue
+        tag = " (includes optional proprietary apps)" if t.has_nonfree and not t.only_nonfree else (" (proprietary)" if t.only_nonfree else "")
+        rows += ["TRUE" if t.id in have else "FALSE", t.id, t.name, t.description + tag]
+    r = subprocess.run(["zenity", "--list", "--checklist", "--title=OpenAtlas Toolkits", "--width=900", "--height=480",
+                        "--text=Pick what you want to install. Everything is free software unless marked.",
+                        "--column=", "--column=id", "--column=Toolkit", "--column=What you get",
+                        "--hide-column=2", "--print-column=2", "--separator= "] + rows,
+                       capture_output=True, text=True)
+    if r.returncode:
+        return
+    chosen = [i for i in r.stdout.split() if i not in have]
+    if not chosen:
+        return
+    nf = [tks[i] for i in chosen if tks[i].has_nonfree]
+    nonfree = False
+    if nf:
+        notes = "\n\n".join(f"<b>{t.name}</b>: {t.nf_note}" for t in nf)
+        nonfree = subprocess.run(["zenity", "--question", "--title=Proprietary software", "--width=520",
+                                  "--ok-label=Install them too", "--cancel-label=Free software only",
+                                  f"--text={notes}"]).returncode == 0
+    term = shutil.which("kitty") or shutil.which("konsole") or shutil.which("ptyxis") or shutil.which("xfce4-terminal") or shutil.which("gnome-terminal")
+    args = ["install", "--yes", "--nonfree" if nonfree else "--free-only"] + chosen
+    me = os.path.abspath(sys.argv[0])
+    cmd = f"pkexec {shlex.quote(me)} {' '.join(args)}; echo; read -p 'Press Enter to close' _"
+    if term:
+        flag = "--" if term.endswith(("gnome-terminal", "ptyxis")) else "-e"
+        subprocess.run([term, flag, "sh", "-c", cmd])
+    else:
+        subprocess.run(["pkexec", me] + args)
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(prog="atlas-toolkit", description="Install OpenAtlas toolkits.")
+    sub = ap.add_subparsers(dest="cmd")
+    sub.add_parser("list")
+    p = sub.add_parser("info"); p.add_argument("names", nargs="+")
+    p = sub.add_parser("install"); p.add_argument("names", nargs="+")
+    p.add_argument("-y", "--yes", action="store_true")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--nonfree", action="store_true", help="also install proprietary parts without asking")
+    g.add_argument("--free-only", action="store_true", help="never install proprietary parts")
+    p = sub.add_parser("remove"); p.add_argument("names", nargs="+")
+    p = sub.add_parser("queue"); p.add_argument("names", nargs="*")
+    p.add_argument("--nonfree", action="store_true")
+    p.add_argument("--from-installer", action="store_true", help=argparse.SUPPRESS)
+    sub.add_parser("run-queue")
+    sub.add_parser("gui")
+    a = ap.parse_args(argv)
+    tks = load()
+
+    def check(names):
+        bad = [n for n in names if n not in tks]
+        if bad:
+            raise SystemExit(f"unknown toolkit(s): {', '.join(bad)}. Try: atlas-toolkit list")
+
+    if a.cmd in (None, "list"):
+        have = installed()
+        print(f"{C['t']}{C['b']}OpenAtlas toolkits{C['0']}   install with: atlas-toolkit install <name>\n")
+        for t in tks.values():
+            st = f"{C['t']}installed{C['0']}" if t.id in have else ("" if t.available() else f"{C['d']}n/a on this hardware{C['0']}")
+            nf = f" {C['a']}[proprietary]{C['0']}" if t.only_nonfree else (f" {C['a']}[+optional proprietary]{C['0']}" if t.has_nonfree else "")
+            print(f"  {C['b']}{t.id:<15}{C['0']} {t.name}{nf} {st}\n  {'':<15} {C['d']}{t.description}{C['0']}")
+    elif a.cmd == "info":
+        check(a.names)
+        for n in a.names:
+            t = tks[n]
+            print(f"{C['b']}{t.name}{C['0']} ({t.id})\n{t.description}")
+            for label, items in (("packages", t.packages), ("flatpaks", t.flatpaks),
+                                 ("proprietary packages", t.nf_packages), ("proprietary flatpaks", t.nf_flatpaks)):
+                if items:
+                    print(f"  {label}: {' '.join(items)}")
+            if t.nf_note:
+                print(f"  {C['a']}{t.nf_note}{C['0']}")
+    elif a.cmd == "install":
+        check(a.names); need_root(argv)
+        nonfree = True if a.nonfree else False if (a.free_only or a.yes) else None
+        do_install(tks, a.names, nonfree)
+    elif a.cmd == "remove":
+        check(a.names); need_root(argv)
+        do_remove(tks, a.names)
+    elif a.cmd == "queue":
+        # Also called by the installer with raw Calamares values, e.g.
+        #   queue --from-installer "gaming,development" "nonfree"
+        words = [w for n in a.names for w in n.replace(",", " ").split()]
+        nonfree = a.nonfree or "nonfree" in words
+        if a.from_installer:
+            names = [w for w in words if w in tks]
+        else:
+            names = [w for w in words if w != "nonfree"]
+            check(names)
+        need_root(argv)
+        os.makedirs(STATE, exist_ok=True)
+        if not names:
+            print("no toolkits queued")
+            return
+        with open(QUEUE, "w") as f:
+            f.write(("nonfree\n" if nonfree else "") + "\n".join(names) + "\n")
+        print(f"queued for next boot: {' '.join(names)}{' (with proprietary parts)' if nonfree else ''}")
+    elif a.cmd == "run-queue":
+        need_root(argv)
+        try:
+            words = open(QUEUE).read().split()
+        except OSError:
+            return
+        nonfree = "nonfree" in words
+        ids = [w for w in words if w in tks]
+        if ids:
+            do_install(tks, ids, nonfree)
+        os.remove(QUEUE)
+    elif a.cmd == "gui":
+        gui(tks)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

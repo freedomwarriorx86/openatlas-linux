@@ -1,0 +1,5 @@
+[Toolkit]
+Name=Virtualization
+Description=Run virtual machines with KVM, libvirt and Virtual Machine Manager (UEFI and TPM included).
+Packages=qemu-kvm libvirt virt-manager virt-install virt-viewer edk2-ovmf swtpm
+PostInstall=systemctl enable --now libvirtd.socket ; usermod -aG libvirt "$OPENATLAS_USER"

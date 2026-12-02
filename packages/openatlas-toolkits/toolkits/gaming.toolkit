@@ -1,0 +1,8 @@
+[Toolkit]
+Name=Gaming
+Description=Play games on Linux: Lutris, Heroic, Wine, Proton tools, Gamescope, GameMode and the MangoHud overlay.
+Packages=gamemode mangohud gamescope lutris wine winetricks protontricks vkBasalt goverlay steam-devices
+Flatpaks=com.heroicgameslauncher.hgl net.davidotek.pupgui2
+# Proprietary: only installed after an explicit yes.
+NonFreeFlatpaks=com.valvesoftware.Steam com.discordapp.Discord
+NonFreeNote=Steam and Discord are proprietary. They come from Flathub, sandboxed, and only if you agree.

@@ -1,0 +1,39 @@
+---
+componentName:  openatlas
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1100px,720px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "OpenAtlas"
+    shortProductName:    "OpenAtlas"
+    version:             "@VERSION@"
+    shortVersion:        "@VERSION@"
+    versionedName:       "OpenAtlas @VERSION@"
+    shortVersionedName:  "OpenAtlas @VERSION@"
+    bootloaderEntryName: "OpenAtlas"
+    productUrl:          "https://github.com/OWNER/openatlas-linux"
+    supportUrl:          "https://github.com/OWNER/openatlas-linux/issues"
+    knownIssuesUrl:      "https://github.com/OWNER/openatlas-linux/issues"
+    releaseNotesUrl:     "https://github.com/OWNER/openatlas-linux/releases"
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "welcome.png"
+
+slideshow:               "show.qml"
+slideshowAPI:            2
+
+style:
+   SidebarBackground:        "#060912"
+   SidebarText:              "#97A6C2"
+   SidebarTextCurrent:       "#060912"
+   SidebarBackgroundCurrent: "#5EEAD4"
+
+uploadServer :
+    type:    "none"

@@ -1,0 +1,54 @@
+[Plymouth Theme]
+Name=OpenAtlas
+Description=OpenAtlas boot splash: the OpenAtlas mark over a spinner on deep-space black.
+ModuleName=two-step
+
+[two-step]
+Font=Departure Mono 12
+TitleFont=Unbounded 28
+ImageDir=/usr/share/plymouth/themes/openatlas
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.382
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.382
+HorizontalAlignment=.5
+VerticalAlignment=.72
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.45
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x060912
+BackgroundEndColor=0x060912
+ProgressBarBackgroundColor=0x1F2C47
+ProgressBarForegroundColor=0x5EEAD4
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing updates
+SubTitle=Do not turn off your computer
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading OpenAtlas
+SubTitle=Do not turn off your computer
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading firmware
+SubTitle=Do not turn off your computer

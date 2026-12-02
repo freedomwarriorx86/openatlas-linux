@@ -1,0 +1,4 @@
+[Toolkit]
+Name=Multimedia
+Description=Play common audio and video formats with the free codecs Fedora ships (ffmpeg-free, GStreamer) and VLC.
+Packages=ffmpeg-free gstreamer1-plugins-good gstreamer1-plugins-bad-free gstreamer1-plugins-ugly-free vlc

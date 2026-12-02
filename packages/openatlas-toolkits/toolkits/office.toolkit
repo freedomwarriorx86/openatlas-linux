@@ -1,0 +1,4 @@
+[Toolkit]
+Name=Office
+Description=LibreOffice (Writer, Calc, Impress), Thunderbird mail and document viewers.
+Packages=libreoffice-writer libreoffice-calc libreoffice-impress thunderbird okular
