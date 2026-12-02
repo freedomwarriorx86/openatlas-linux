@@ -38,19 +38,25 @@ packages/          one directory + .spec per RPM
   openatlas-toolkits      atlas-toolkit CLI/GUI, toolkit definitions, first-boot service
   openatlas-calamares     installer settings, toolkit pages, branding, live-session hooks
 kickstarts/        openatlas-base.ks + one per edition
-build/             Containerfile, build-rpms.sh, build-iso.sh, test-vm.sh
+build/             vm.sh (host side), native-build.sh (inside the VM), test-vm.sh
 ```
 
 ## Building
 
-Requires podman (or docker) and root for the ISO step. Everything runs in a
-Fedora 45 container.
+Builds run **only inside a Fedora 45 build VM**, never on your own machine:
+livemedia-creator installs packages whose scripts talk to the running kernel
+(for example, loading an SELinux policy).
 
 ```sh
-build/build-rpms.sh                 # -> repo/ (local dnf repo)
-sudo build/build-iso.sh hyprland    # -> _build/iso-hyprland/OpenAtlas-hyprland-45-x86_64.iso
-build/test-vm.sh hyprland           # boot it in QEMU (UEFI) with a blank disk
+build/vm.sh start                  # headless Fedora 45 VM (~/VMs/openatlas-builder)
+build/vm.sh setup                  # once: build tools inside the VM
+build/vm.sh rpms                   # build all packages -> VM repo
+build/vm.sh depcheck hyprland      # resolve an edition's packages (fast)
+build/vm.sh iso hyprland           # build ISO in the VM, copy to _build/iso-hyprland/
+build/test-vm.sh hyprland          # boot the ISO in QEMU (UEFI) with a blank disk
 ```
+
+Inside the VM the work is done by `build/native-build.sh`.
 
 Changing art: edit `branding/render.py`, run `python3 branding/render.py`, commit
 `branding/out/`. Changing toolkits: edit `packages/openatlas-toolkits/toolkits/*.toolkit`,
