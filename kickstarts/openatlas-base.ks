@@ -40,6 +40,16 @@ dracut-live
 glibc-all-langpacks
 livesys-scripts
 memtest86+
+# bootloaders: UEFI (with Secure Boot shim) and BIOS, for the ISO and for installed systems
+shim-x64
+grub2-efi-x64
+grub2-efi-x64-cdboot
+grub2-efi-x64-modules
+grub2-pc
+grub2-pc-modules
+grub2-tools-efi
+efibootmgr
+syslinux
 
 # OpenAtlas identity (replaces Fedora's trademarked release + logos)
 openatlas-release
