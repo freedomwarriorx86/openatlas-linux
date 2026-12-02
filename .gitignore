@@ -2,3 +2,4 @@ _build/
 repo/
 upstream/
 *.iso
+_build-rpms.log

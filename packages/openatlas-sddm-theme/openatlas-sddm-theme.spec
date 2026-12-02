@@ -33,6 +33,10 @@ t=%{buildroot}%{_datadir}/sddm/themes/openatlas
 install -d $t/Themes
 cp -a Main.qml Components Assets $t/
 install -pm 0644 %{SOURCE1} $t/Themes/openatlas.conf
+# brand rule: the "OpenAtlas" wordmark is always Unbounded 600, tracking -0.03em
+sed -i '/id:headerTextLabel/a\        font.family: "Unbounded"\n        font.weight: Font.DemiBold\n        font.letterSpacing: -1.2' $t/Components/Clock.qml
+# the clock uses Doto (dot-matrix), as on the lock screen and Waybar
+sed -i '/id: timeLabel/a\        font.family: "Doto"\n        font.weight: Font.Black' $t/Components/Clock.qml
 sed -e 's/^Name=.*/Name=OpenAtlas/' -e 's|^ConfigFile=.*|ConfigFile=Themes/openatlas.conf|' \
     -e '/^Screenshot=/d' metadata.desktop > $t/metadata.desktop
 install -Dpm 0644 %{SOURCE2} %{buildroot}%{_prefix}/lib/sddm/sddm.conf.d/10-openatlas.conf
