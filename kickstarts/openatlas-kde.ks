@@ -5,7 +5,6 @@
 @kde-desktop
 @kde-apps
 @kde-media
-openatlas-sddm-theme
 -plasma-welcome-fedora
 %end
 
@@ -32,6 +31,7 @@ if [ -f "$main" ]; then
   sed -i 's|<default>[^<]*</default>|<default>file:///usr/share/backgrounds/openatlas/default.png</default>|' "$main"
 fi
 
-systemctl enable sddm.service
+# Fedora 45 KDE uses Plasma Login Manager (wallpaper comes from wallpapers/Default = OpenAtlas)
+systemctl enable plasmalogin.service || systemctl enable sddm.service
 systemctl set-default graphical.target
 %end

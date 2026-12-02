@@ -45,6 +45,7 @@ memtest86+
 openatlas-release
 openatlas-logos
 openatlas-backgrounds
+openatlas-backgrounds-compat
 openatlas-fonts
 openatlas-plymouth
 openatlas-toolkits
@@ -59,6 +60,8 @@ bibata-cursor-themes
 -f45-backgrounds*
 -fedora-flathub-remote
 -fedora-third-party
+-fedora-workstation-repositories
+-desktop-backgrounds-*
 -gnome-initial-setup
 -anaconda*
 -initial-setup*

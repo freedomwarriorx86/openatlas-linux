@@ -10,6 +10,20 @@ BuildArch:      noarch
 %description
 Space wallpapers for OpenAtlas, with metadata for GNOME, KDE Plasma and XFCE.
 
+%package compat
+Summary:        OpenAtlas wallpaper under the generic "default" file names
+Requires:       %{name} = %{version}-%{release}
+Provides:       desktop-backgrounds-compat = 99:%{version}-%{release}
+Provides:       system-backgrounds-compat = %{version}-%{release}
+Provides:       system-backgrounds-kde = %{version}-%{release}
+Provides:       system-backgrounds-gnome = %{version}-%{release}
+Conflicts:      desktop-backgrounds-compat < 99
+
+%description compat
+Provides /usr/share/backgrounds/default.* (used by SDDM, LightDM and other
+desktops) pointing at the OpenAtlas wallpaper, in place of Fedora's
+trademarked desktop-backgrounds-compat.
+
 %prep
 %setup -q -n openatlas-backgrounds
 
@@ -47,11 +61,34 @@ for w in black-hole:png cosmic-cliffs:jpg; do
 EOF2
 done
 
+# generic default names (compat subpackage)
+b=%{buildroot}%{_datadir}/backgrounds
+install -d $b/images
+for n in default default-dark images/default images/default-5_4 images/default-16_9 images/default-16_10; do
+  ln -s %{_datadir}/backgrounds/openatlas/black-hole.png $b/$n.png
+done
+# KDE's default wallpaper package name (kde-settings expects wallpapers/Default)
+ln -s OpenAtlas-black-hole %{buildroot}%{_datadir}/wallpapers/Default
+cat > $b/default.xml <<EOF2
+<background>
+  <static><duration>8640000.0</duration><file>%{_datadir}/backgrounds/openatlas/black-hole.png</file></static>
+</background>
+EOF2
+
+%files compat
+%dir %{_datadir}/backgrounds/images
+%{_datadir}/backgrounds/images/default*
+%{_datadir}/backgrounds/default.png
+%{_datadir}/backgrounds/default-dark.png
+%{_datadir}/backgrounds/default.xml
+%{_datadir}/wallpapers/Default
+
 %files
 %doc src/CREDITS
 %{_datadir}/backgrounds/openatlas/
 %{_datadir}/gnome-background-properties/openatlas.xml
 %{_datadir}/wallpapers/OpenAtlas-*/
+%exclude %{_datadir}/wallpapers/Default
 
 %changelog
 * Wed Dec 02 2026 OpenAtlas Project - 1.0.0-1
