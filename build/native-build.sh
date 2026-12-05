@@ -88,6 +88,9 @@ REPO
       2>&1 | tee "$ROOT/_build/depcheck-$ED.txt" | grep -E 'Problem|nothing provides|Installing:|Transaction Summary' -A2 | head -40 || true
   else
     sudo rm -rf "$ROOT/_build/iso-$ED"
+    # --no-virt runs Anaconda inside this VM: a shutdown/poweroff/reboot directive
+    # would power the build VM off at "Finalizing installation". Drop it.
+    sed -i -E '/^(shutdown|poweroff|halt|reboot)\b/d' "$ROOT/_build/flat-$ED.ks"
     sudo livemedia-creator --make-iso --no-virt --iso-only \
       --ks "$ROOT/_build/flat-$ED.ks" --resultdir "$ROOT/_build/iso-$ED" \
       --project OpenAtlas --releasever $VER --volid "OpenAtlas-${ED^}-$VER" \

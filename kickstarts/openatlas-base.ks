@@ -1,5 +1,5 @@
 # OpenAtlas live image: shared base for every desktop edition.
-# Build: build/build-iso.sh <edition>   (runs livemedia-creator in a Fedora container)
+# Build: build/vm.sh iso <edition>   (livemedia-creator --no-virt inside the build VM)
 
 lang en_US.UTF-8
 keyboard us
