@@ -16,17 +16,13 @@
     ],
     "modules-center": [
         "custom/lst",
-        "clock",
-        "custom/uplink"
+        "clock"
     ],
     "modules-right": [
         "custom/media",
         "tray",
-        "idle_inhibitor",
         "cpu",
         "memory",
-        "temperature",
-        "disk",
         "backlight",
         "bluetooth",
         "network",
@@ -61,7 +57,7 @@
     },
     "hyprland/window": {
         "format": "{}",
-        "max-length": 48,
+        "max-length": 28,
         "separate-outputs": true,
         "rewrite": { "": "DEEP SPACE · IDLE" }
     },
