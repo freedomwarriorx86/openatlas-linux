@@ -28,6 +28,9 @@ repo --name=hyprland --baseurl=https://download.copr.fedorainfracloud.org/result
 @base-graphical
 @hardware-support
 @fonts
+# live media check: dracut needs checkisomd5 inside the initramfs
+isomd5sum
+dracut-live
 @multimedia
 @printing
 @networkmanager-submodules

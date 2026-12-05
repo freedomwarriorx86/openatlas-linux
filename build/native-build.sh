@@ -96,6 +96,9 @@ REPO
       --project OpenAtlas --releasever $VER --volid "OpenAtlas-${ED^}-$VER" \
       --iso-name "OpenAtlas-$ED-$VER-x86_64.iso" --logfile "$ROOT/_build/lmc-$ED.log"
     sudo chown -R "$(id -u):$(id -g)" "$ROOT/_build"
+    # The live boot menu defaults to "Test this media", which needs a checksum in the ISO.
+    command -v implantisomd5 >/dev/null || sudo dnf -y install isomd5sum
+    implantisomd5 --force "$ROOT/_build/iso-$ED"/*.iso
     ls -lh "$ROOT/_build/iso-$ED"/*.iso
   fi
   ;;
