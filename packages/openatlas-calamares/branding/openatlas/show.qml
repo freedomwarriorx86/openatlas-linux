@@ -4,6 +4,7 @@ import calamares.slideshow 1.0
 
 Presentation {
     id: presentation
+    Rectangle { anchors.fill: parent; color: "#0B1222"; z: -1 }  // no white frame around the slides
     function nextSlide() { presentation.goToNextSlide() }
     Timer { id: advance; interval: 9000; repeat: true; running: presentation.activatedInCalamares; onTriggered: nextSlide() }
 

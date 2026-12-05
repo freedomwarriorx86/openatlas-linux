@@ -4,6 +4,7 @@ click and type through QEMU's QMP socket. Opens no window and needs no root.
 
   build/drive-vm.py start hyprland        # boot _build/iso-hyprland/*.iso, blank 40 GB disk
   build/drive-vm.py boot-disk hyprland    # boot the installed disk (no ISO)
+  build/drive-vm.py start-keep hyprland   # live ISO with the installed disk kept as it is
   build/drive-vm.py shot out.png
   build/drive-vm.py click X Y [right|double]   # screen pixels of the last screenshot size
   build/drive-vm.py move X Y
@@ -28,10 +29,10 @@ def firmware():
     sys.exit("no OVMF firmware found")
 
 
-def start(ed, with_iso=True):
+def start(ed, with_iso=True, fresh=True):
     code, vars_src = firmware()
     disk, vars_ = os.path.join(B, f"install-{ed}.qcow2"), os.path.join(B, f"install-{ed}-vars.fd")
-    if with_iso:
+    if with_iso and fresh:
         for f in (disk, vars_):
             if os.path.exists(f):
                 os.remove(f)
@@ -84,6 +85,8 @@ def main():
         start(a[1])
     elif a[0] == "boot-disk":
         start(a[1], with_iso=False)
+    elif a[0] == "start-keep":  # live ISO, but keep the installed disk as it is
+        start(a[1], with_iso=True, fresh=False)
     elif a[0] == "stop":
         try:
             os.kill(int(open(PID).read()), 15)
@@ -111,7 +114,12 @@ def main():
         print(qmp(*cmds))
     elif a[0] == "type":
         special = {" ": "spc", "-": "minus", ".": "dot", "/": "slash", ",": "comma", "_": ("shift", "minus"),
-                   ":": ("shift", "semicolon"), "@": ("shift", "2"), "!": ("shift", "1")}
+                   ":": ("shift", "semicolon"), "@": ("shift", "2"), "!": ("shift", "1"), "$": ("shift", "4"),
+                   "=": "equal", "+": ("shift", "equal"), "|": ("shift", "backslash"), "\\": "backslash",
+                   "&": ("shift", "7"), ">": ("shift", "dot"), "<": ("shift", "comma"), '"': ("shift", "apostrophe"),
+                   "'": "apostrophe", "~": ("shift", "grave_accent"), "*": ("shift", "8"), "(": ("shift", "9"),
+                   ")": ("shift", "0"), ";": "semicolon", "[": "bracket_left", "]": "bracket_right", "#": ("shift", "3"),
+                   "\n": "ret"}
         cmds = []
         for ch in a[1]:
             if ch in special:
@@ -120,8 +128,13 @@ def main():
                 keys = ["shift", ch.lower()]
             else:
                 keys = [ch]
-            cmds.append({"execute": "send-key", "arguments": {"keys": [{"type": "qcode", "data": k} for k in keys]}})
-        qmp(*cmds); print("typed", len(a[1]))
+            cmds.append({"execute": "send-key", "arguments": {"keys": [{"type": "qcode", "data": k} for k in keys], "hold-time": 60}})
+        for c in cmds:  # one key at a time; batching makes the guest drop or auto-repeat keys
+            r = qmp(c)
+            if "error" in r[0]:
+                sys.exit("key failed: %s %s" % (c, r))
+            time.sleep(0.11)
+        print("typed", len(a[1]))
     elif a[0] == "key":
         keys = a[1].split("-")
         print(qmp({"execute": "send-key", "arguments": {"keys": [{"type": "qcode", "data": k} for k in keys]}}))

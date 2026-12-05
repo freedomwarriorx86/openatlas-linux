@@ -1,0 +1,11 @@
+#!/bin/sh
+# Start the OpenAtlas installer as root, passing on only the display settings this session
+# actually has. (A .desktop Exec line can't expand $VARIABLES reliably, so it calls this.)
+set --
+for v in DISPLAY WAYLAND_DISPLAY XDG_RUNTIME_DIR XAUTHORITY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP; do
+  eval "val=\${$v:-}"
+  [ -n "$val" ] && set -- "$@" "$v=$val"
+done
+if [ -n "${QT_QPA_PLATFORM:-}" ]; then set -- "$@" "QT_QPA_PLATFORM=$QT_QPA_PLATFORM"
+elif [ -n "${WAYLAND_DISPLAY:-}" ]; then set -- "$@" "QT_QPA_PLATFORM=wayland;xcb"; fi
+exec pkexec env "$@" calamares

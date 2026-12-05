@@ -1,6 +1,6 @@
 Name:           openatlas-hyprland
 Version:        1.0.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        OpenAtlas Hyprland desktop (configs and dependencies)
 License:        MIT
 URL:            https://github.com/OWNER/openatlas-linux

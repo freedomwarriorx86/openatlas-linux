@@ -199,6 +199,7 @@ hl.bind("Print",               hl.dsp.exec_cmd(shot .. " screen"))
 
 ---------------- RULES ----------------
 hl.window_rule({ name = "suppress-maximize", match = { class = ".*" }, suppress_event = "maximize" })
+hl.window_rule({ name = "float-installer", match = { class = "^(calamares|io.calamares.calamares)$" }, float = true })
 hl.window_rule({ name = "float-pavucontrol", match = { class = "^(org.pulseaudio.pavucontrol)$" }, float = true })
 
 ---------------- USER OVERRIDES ----------------

@@ -10,6 +10,11 @@ polkit.addRule(function(action, subject) {
 });
 RULES_EOF
 
+# Only one installer entry in menus: hide Calamares' generic "Install System"
+for f in /usr/share/applications/calamares.desktop /usr/share/applications/io.calamares.calamares.desktop; do
+  [ -f "$f" ] && ! grep -q '^NoDisplay=true' "$f" && sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "$f"
+done
+
 # Installer icon on the desktop (KDE, XFCE) and in the menu
 mkdir -p /home/liveuser/Desktop
 cp /usr/share/applications/install-openatlas.desktop /home/liveuser/Desktop/

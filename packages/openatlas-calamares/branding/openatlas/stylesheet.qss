@@ -10,5 +10,9 @@ QLineEdit, QComboBox, QListView, QTreeView, QTextBrowser, QSpinBox {
 QLineEdit:focus, QComboBox:focus { border-color: #5EEAD4; }
 QProgressBar { background-color: #060912; border: 1px solid #1F2C47; border-radius: 6px; text-align: center; }
 QProgressBar::chunk { background-color: #5EEAD4; border-radius: 6px; }
-QCheckBox::indicator:checked, QRadioButton::indicator:checked { background-color: #5EEAD4; }
+QCheckBox::indicator, QRadioButton::indicator { width: 15px; height: 15px; border: 2px solid #8FA0C4; background-color: #060912; }
+QRadioButton::indicator { border-radius: 9px; }
+QCheckBox::indicator { border-radius: 4px; }
+QCheckBox::indicator:checked, QRadioButton::indicator:checked { background-color: #5EEAD4; border-color: #5EEAD4; }
+QListView { min-width: 290px; }
 QLabel a { color: #FFB86B; }

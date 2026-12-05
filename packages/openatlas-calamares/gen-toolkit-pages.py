@@ -17,7 +17,7 @@ def emit(path, header, mode, step, items, default=None):
     open(path, "w").write("\n".join(out) + "\n")
 
 items = [{"id": "", "name": "Nothing extra", "screenshot": "toolkit-none.png",
-          "description": "Install just the desktop. You can add toolkits any time from the OpenAtlas Toolkits app or with atlas-toolkit."}]
+          "description": "Install just the desktop. To pick several toolkits, hold Ctrl while you click them. You can add toolkits any time later from the OpenAtlas Toolkits app or with atlas-toolkit."}]
 for p in sorted(glob.glob(os.path.join(src, "*.toolkit"))):
     c = configparser.ConfigParser(interpolation=None); c.read(p); s = c["Toolkit"]
     i = os.path.basename(p)[:-8]
