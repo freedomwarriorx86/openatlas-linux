@@ -91,6 +91,14 @@ REPO
     # --no-virt runs Anaconda inside this VM: a shutdown/poweroff/reboot directive
     # would power the build VM off at "Finalizing installation". Drop it.
     sed -i -E '/^(shutdown|poweroff|halt|reboot)\b/d' "$ROOT/_build/flat-$ED.ks"
+    # Without a shutdown directive, Anaconda finishes and then waits for Enter on its stdin
+    # (a pipe from livemedia-creator). Answer it once the log says the install is done.
+    ( while sleep 15; do
+        pgrep -x livemedia-creat >/dev/null || pgrep -f livemedia-creator >/dev/null || break
+        if sudo grep -q "The installation has finished" /tmp/anaconda.log 2>/dev/null; then
+          for pid in $(pgrep -f "sbin/anaconda --kickstart"); do echo | sudo tee /proc/$pid/fd/0 >/dev/null 2>&1; done
+        fi
+      done ) &
     sudo livemedia-creator --make-iso --no-virt --iso-only \
       --ks "$ROOT/_build/flat-$ED.ks" --resultdir "$ROOT/_build/iso-$ED" \
       --project OpenAtlas --releasever $VER --volid "OpenAtlas-${ED^}-$VER" \
