@@ -36,7 +36,7 @@ rpms)
   tarpkg openatlas-hyprland    1.0.0 skel openatlas-apply-hyprland waybar-logo.png openatlas-hyprland.spec
   tarpkg openatlas-toolkits    1.0.0 atlas-toolkit toolkits atlas-toolkit.desktop \
                                      openatlas-toolkits-firstboot.service 90-openatlas-toolkits.preset openatlas-toolkits.spec
-  tarpkg openatlas-calamares   1.0.0 etc branding live install-openatlas.desktop openatlas-calamares.spec
+  tarpkg openatlas-calamares   1.0.0 etc branding live install-openatlas.desktop openatlas-install openatlas-calamares.spec
   tar -C "$ROOT/branding" -czf "$SRC/openatlas-branding-1.0.0.tar.gz" out
   for d in "$ROOT"/packages/*/; do find "$d" -maxdepth 1 -type f ! -name '*.spec' -exec cp {} "$SRC/" \; ; done
   for p in "${PKGS[@]}"; do
