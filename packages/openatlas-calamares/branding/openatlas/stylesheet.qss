@@ -14,5 +14,5 @@ QCheckBox::indicator, QRadioButton::indicator { width: 15px; height: 15px; borde
 QRadioButton::indicator { border-radius: 9px; }
 QCheckBox::indicator { border-radius: 4px; }
 QCheckBox::indicator:checked, QRadioButton::indicator:checked { background-color: #5EEAD4; border-color: #5EEAD4; }
-QListView { min-width: 290px; }
+#packagechooser QListView, QListView#listView { min-width: 290px; }
 QLabel a { color: #FFB86B; }

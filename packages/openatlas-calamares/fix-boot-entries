@@ -1,0 +1,20 @@
+#!/bin/sh
+# OpenAtlas installer step: the Boot Loader Spec entries come from the live image, where /boot
+# was part of /. On installs with a separate /boot partition, GRUB reads kernel paths relative to
+# that partition, so "/boot/vmlinuz-..." must become "/vmlinuz-...". Found in the 2026-12-06 test.
+#   fix-boot-entries <target root>
+root=${1:?usage: fix-boot-entries <target root>}
+mountpoint -q "$root/boot" || exit 0
+for f in "$root"/boot/loader/entries/*.conf; do
+  [ -f "$f" ] || continue
+  sed -i -E 's#^(linux|initrd)([[:space:]]+)/boot/#\1\2/#' "$f"
+done
+
+# Register the installed system with the firmware as "OpenAtlas". Without this the firmware has
+# to find the disk on its own, and shim's fallback names the entry "Fedora".
+[ -d /sys/firmware/efi ] || exit 0
+esp=$(findmnt -no SOURCE "$root/boot/efi") || exit 0
+part=$(cat "/sys/class/block/$(basename "$esp")/partition" 2>/dev/null) || exit 0
+disk=/dev/$(lsblk -no PKNAME "$esp" | head -1)
+for n in $(efibootmgr | sed -n 's/^Boot\([0-9A-F]\{4\}\)\* \(OpenAtlas\|Fedora\)$/\1/p'); do efibootmgr -q -b "$n" -B; done
+efibootmgr -q -c -d "$disk" -p "$part" -L OpenAtlas -l '\EFI\fedora\shimx64.efi' || true

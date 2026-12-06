@@ -8,4 +8,5 @@ for v in DISPLAY WAYLAND_DISPLAY XDG_RUNTIME_DIR XAUTHORITY XDG_SESSION_TYPE XDG
 done
 if [ -n "${QT_QPA_PLATFORM:-}" ]; then set -- "$@" "QT_QPA_PLATFORM=$QT_QPA_PLATFORM"
 elif [ -n "${WAYLAND_DISPLAY:-}" ]; then set -- "$@" "QT_QPA_PLATFORM=wayland;xcb"; fi
-exec pkexec env "$@" calamares
+# no exec: pkexec refuses to run when its parent has exited, and the menu launcher exits at once
+pkexec env "$@" calamares
