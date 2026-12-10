@@ -1,6 +1,6 @@
 Name:           openatlas-toolkits
 Version:        1.0.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        OpenAtlas toolkits: one-step bundles for gaming, development and more
 License:        MIT
 URL:            https://github.com/OWNER/openatlas-linux
@@ -10,6 +10,9 @@ BuildRequires:  systemd-rpm-macros
 Requires:       python3
 Requires:       dnf5
 Requires:       flatpak
+Requires:       python3-gobject
+Requires:       gtk4
+Requires:       libadwaita
 Requires:       zenity
 Requires:       polkit
 %{?systemd_requires}
@@ -27,6 +30,7 @@ clearly marked and only installed when the user agrees.
 
 %install
 install -Dpm 0755 atlas-toolkit %{buildroot}%{_bindir}/atlas-toolkit
+install -Dpm 0755 atlas-toolkit-gtk %{buildroot}%{_bindir}/atlas-toolkit-gtk
 install -d %{buildroot}%{_datadir}/openatlas/toolkits
 install -pm 0644 toolkits/*.toolkit %{buildroot}%{_datadir}/openatlas/toolkits/
 install -Dpm 0644 atlas-toolkit.desktop %{buildroot}%{_datadir}/applications/atlas-toolkit.desktop
@@ -42,6 +46,7 @@ install -d %{buildroot}%{_sharedstatedir}/openatlas/toolkits
 
 %files
 %{_bindir}/atlas-toolkit
+%{_bindir}/atlas-toolkit-gtk
 %{_datadir}/openatlas/toolkits/
 %{_datadir}/applications/atlas-toolkit.desktop
 %{_unitdir}/openatlas-toolkits-firstboot.service

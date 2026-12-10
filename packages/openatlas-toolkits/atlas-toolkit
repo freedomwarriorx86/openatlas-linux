@@ -193,6 +193,9 @@ def do_remove(tks, ids):
 
 
 def gui(tks):
+    window = shutil.which("atlas-toolkit-gtk")
+    if window and (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
+        os.execv(window, [window])  # the GTK window; the zenity dialogs below are the fallback
     if not shutil.which("zenity"):
         raise SystemExit("zenity is not installed; use: atlas-toolkit install <name>")
     have = installed()

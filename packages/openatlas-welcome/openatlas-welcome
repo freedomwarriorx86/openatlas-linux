@@ -20,7 +20,8 @@ SEEN = os.path.join(STATE_DIR, "welcome-seen")
 ALWAYS = os.path.join(STATE_DIR, "welcome-at-login")
 
 CSS = b"""
-window.openatlas { background-color: #060912; }
+window.openatlas, .openatlas preferencespage { background-color: #060912; }
+.openatlas list.boxed-list { background-color: #0B1222; }
 .openatlas .title-1 { font-family: "Unbounded"; font-weight: 600; letter-spacing: -0.02em; }
 .openatlas .lead { color: #97A6C2; font-size: 1.05em; }
 .openatlas .keycap {

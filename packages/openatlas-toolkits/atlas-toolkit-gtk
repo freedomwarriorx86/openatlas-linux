@@ -1,0 +1,206 @@
+#!/usr/bin/python3
+"""OpenAtlas Toolkits window (GTK 4 / libadwaita). `atlas-toolkit gui` opens this.
+
+The toolkit definitions, the free/proprietary rules and the installed state all come from the
+atlas-toolkit command itself; this file is only the window. Installing runs
+`pkexec atlas-toolkit install ...` and shows its output.
+"""
+import importlib.machinery
+import importlib.util
+import os
+import re
+import shutil
+import sys
+
+import gi
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+
+CLI = os.environ.get("ATLAS_TOOLKIT_CLI") or shutil.which("atlas-toolkit") or "/usr/bin/atlas-toolkit"
+
+
+def load_cli():
+    loader = importlib.machinery.SourceFileLoader("atlas_toolkit_cli", CLI)
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    mod = importlib.util.module_from_spec(spec)
+    loader.exec_module(mod)
+    return mod
+
+
+CSS = b"""
+window.openatlas, .openatlas toolbarview, .openatlas headerbar, .openatlas preferencespage { background-color: #060912; }
+.openatlas headerbar { box-shadow: none; }
+.openatlas list.boxed-list { background-color: #0B1222; }
+.openatlas .title-1 { font-family: "Unbounded"; font-weight: 600; letter-spacing: -0.02em; }
+.openatlas .lead { color: #97A6C2; }
+.openatlas .tag { font-size: 0.85em; padding: 1px 8px; border-radius: 99px; }
+.openatlas .tag.installed { color: #5EEAD4; border: 1px solid alpha(#5EEAD4, 0.5); }
+.openatlas .tag.nonfree { color: #FFB86B; border: 1px solid alpha(#FFB86B, 0.5); }
+.openatlas button.suggested-action { background-color: #5EEAD4; color: #06231F; }
+.openatlas textview, .openatlas textview text { background-color: #0B1222; color: #C9D3E6;
+  font-family: "Departure Mono", monospace; font-size: 0.9em; }
+"""
+
+
+class ToolkitsWindow(Adw.ApplicationWindow):
+    def __init__(self, app, cli):
+        super().__init__(application=app, title="OpenAtlas Toolkits", default_width=760, default_height=760)
+        self.add_css_class("openatlas")
+        self.cli = cli
+        self.tks = cli.load()
+        self.have = cli.installed()
+        self.checks = {}
+
+        self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
+        self.stack.add_named(self.build_choose(), "choose")
+        self.stack.add_named(self.build_progress(), "progress")
+        toolbar = Adw.ToolbarView()
+        toolbar.add_top_bar(Adw.HeaderBar())
+        toolbar.set_content(self.stack)
+        self.set_content(toolbar)
+
+    # --- choosing ---
+    def build_choose(self):
+        page = Adw.PreferencesPage()
+        head = Adw.PreferencesGroup()
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        box.append(Gtk.Label(label="Toolkits", xalign=0, css_classes=["title-1"]))
+        box.append(Gtk.Label(label="Each toolkit installs everything for one kind of work. "
+                                   "Pick as many as you like. Everything is free software unless it says otherwise.",
+                             xalign=0, wrap=True, css_classes=["lead"]))
+        head.add(box)
+        page.add(head)
+
+        group = Adw.PreferencesGroup()
+        for t in self.tks.values():
+            if not t.available():
+                continue
+            row = Adw.ActionRow(title=GLib.markup_escape_text(t.name), subtitle=GLib.markup_escape_text(t.description), subtitle_lines=3)
+            if t.id in self.have:
+                row.add_suffix(Gtk.Label(label="Installed", valign=Gtk.Align.CENTER, css_classes=["tag", "installed"]))
+            else:
+                check = Gtk.CheckButton(valign=Gtk.Align.CENTER)
+                check.connect("toggled", self.update_button)
+                row.add_prefix(check)
+                row.set_activatable_widget(check)
+                self.checks[t.id] = check
+            if t.only_nonfree:
+                row.add_suffix(Gtk.Label(label="Proprietary", valign=Gtk.Align.CENTER, css_classes=["tag", "nonfree"]))
+            elif t.has_nonfree:
+                row.add_suffix(Gtk.Label(label="Optional proprietary apps", valign=Gtk.Align.CENTER, css_classes=["tag", "nonfree"]))
+            group.add(row)
+        page.add(group)
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        outer.append(page)
+        page.set_vexpand(True)
+        bar = Gtk.Box(spacing=12, margin_top=12, margin_bottom=16, margin_start=24, margin_end=24)
+        self.note = Gtk.Label(label="Nothing chosen yet.", xalign=0, hexpand=True, css_classes=["lead"])
+        self.install_btn = Gtk.Button(label="Install", sensitive=False, css_classes=["suggested-action", "pill"])
+        self.install_btn.connect("clicked", self.on_install)
+        bar.append(self.note)
+        bar.append(self.install_btn)
+        outer.append(bar)
+        return outer
+
+    def chosen(self):
+        return [i for i, c in self.checks.items() if c.get_active()]
+
+    def update_button(self, *_):
+        ids = self.chosen()
+        self.install_btn.set_sensitive(bool(ids))
+        self.install_btn.set_label("Install" if len(ids) < 2 else f"Install {len(ids)} toolkits")
+        self.note.set_label(", ".join(self.tks[i].name for i in ids) if ids else "Nothing chosen yet.")
+
+    def on_install(self, _btn):
+        ids = self.chosen()
+        nf = [self.tks[i] for i in ids if self.tks[i].has_nonfree]
+        if not nf:
+            return self.start(ids, nonfree=False)
+        body = "\n\n".join(f"{t.name}: {t.nf_note}" for t in nf)
+        dlg = Adw.AlertDialog(heading="Proprietary software", body=body)
+        dlg.add_response("free", "Free software only")
+        dlg.add_response("nonfree", "Install them too")
+        dlg.set_default_response("free")
+        dlg.set_response_appearance("nonfree", Adw.ResponseAppearance.DEFAULT)
+        dlg.connect("response", lambda d, r: self.start(ids, nonfree=(r == "nonfree")))
+        dlg.present(self)
+
+    # --- installing ---
+    def build_progress(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin_top=24, margin_bottom=24,
+                      margin_start=24, margin_end=24)
+        top = Gtk.Box(spacing=12)
+        self.spinner = Gtk.Spinner(spinning=True)
+        self.status = Gtk.Label(label="Installing…", xalign=0, css_classes=["title-2"])
+        top.append(self.spinner)
+        top.append(self.status)
+        box.append(top)
+        box.append(Gtk.Label(label="This downloads the software, so it needs internet and can take a while. "
+                                   "You can keep using the computer.", xalign=0, wrap=True, css_classes=["lead"]))
+        self.log = Gtk.TextView(editable=False, monospace=True, wrap_mode=Gtk.WrapMode.CHAR,
+                                top_margin=10, bottom_margin=10, left_margin=12, right_margin=12)
+        scroll = Gtk.ScrolledWindow(vexpand=True, child=self.log)
+        box.append(scroll)
+        self.done_btn = Gtk.Button(label="Close", halign=Gtk.Align.END, visible=False, css_classes=["pill"])
+        self.done_btn.connect("clicked", lambda *_: self.close())
+        box.append(self.done_btn)
+        return box
+
+    def start(self, ids, nonfree):
+        self.stack.set_visible_child_name("progress")
+        names = ", ".join(self.tks[i].name for i in ids)
+        self.status.set_label(f"Installing {names}…")
+        argv = ["pkexec", CLI, "install", "--yes", "--nonfree" if nonfree else "--free-only"] + ids
+        self.proc = Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
+        self.stream = Gio.DataInputStream.new(self.proc.get_stdout_pipe())
+        self.read_line()
+        self.proc.wait_async(None, self.on_done, names)
+
+    def read_line(self):
+        self.stream.read_line_async(GLib.PRIORITY_DEFAULT, None, self.on_line)
+
+    def on_line(self, stream, res):
+        line, _ = stream.read_line_finish_utf8(res)
+        if line is None:
+            return
+        line = re.sub(r"\x1b\[[0-9;]*m", "", line)  # terminal colour codes
+        buf = self.log.get_buffer()
+        buf.insert(buf.get_end_iter(), line + "\n")
+        self.log.scroll_to_mark(buf.get_insert(), 0, False, 0, 0)
+        self.read_line()
+
+    def on_done(self, proc, res, names):
+        proc.wait_finish(res)
+        self.spinner.set_spinning(False)
+        if proc.get_successful():
+            self.status.set_label(f"Installed: {names}")
+        elif proc.get_exit_status() in (126, 127):
+            self.status.set_label("Not installed: permission was not given")
+        else:
+            self.status.set_label("Something went wrong. The log below says what.")
+        self.done_btn.set_visible(True)
+
+
+class App(Adw.Application):
+    def __init__(self, selftest=False):
+        super().__init__(application_id="org.openatlas.Toolkits", flags=Gio.ApplicationFlags.NON_UNIQUE)
+        self.selftest = selftest
+        self.connect("activate", self.on_activate)
+
+    def on_activate(self, app):
+        Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
+        css = Gtk.CssProvider()
+        css.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        win = ToolkitsWindow(app, load_cli())
+        if self.selftest:
+            print(f"ok: {len(win.checks)} toolkits listed")
+            self.quit()
+        else:
+            win.present()
+
+
+if __name__ == "__main__":
+    sys.exit(App(selftest="--selftest" in sys.argv).run([sys.argv[0]]))

@@ -34,7 +34,7 @@ rpms)
   tarpkg openatlas-fonts       1.0.0 src openatlas-fonts.spec
   tarpkg openatlas-backgrounds 1.0.0 src openatlas-backgrounds.spec
   tarpkg openatlas-hyprland    1.0.0 skel sddm openatlas-apply-hyprland waybar-logo.png openatlas-hyprland.spec
-  tarpkg openatlas-toolkits    1.0.0 atlas-toolkit toolkits atlas-toolkit.desktop \
+  tarpkg openatlas-toolkits    1.0.0 atlas-toolkit atlas-toolkit-gtk toolkits atlas-toolkit.desktop \
                                      openatlas-toolkits-firstboot.service 90-openatlas-toolkits.preset openatlas-toolkits.spec
   tarpkg openatlas-welcome     1.0.0 openatlas-welcome openatlas-welcome.desktop openatlas-welcome-autostart.desktop openatlas-welcome.spec
   tarpkg openatlas-calamares   1.0.0 etc branding live install-openatlas.desktop openatlas-install fix-boot-entries openatlas-calamares.spec
