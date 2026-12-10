@@ -1,10 +1,11 @@
 Name:           openatlas-backgrounds
 Version:        1.0.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        OpenAtlas desktop wallpapers
 License:        LicenseRef-NASA-Public-Domain AND CC-BY-4.0
 URL:            https://github.com/OWNER/openatlas-linux
 Source0:        openatlas-backgrounds-%{version}.tar.gz
+BuildRequires:  libjxl-utils
 BuildArch:      noarch
 
 %description
@@ -28,11 +29,13 @@ trademarked desktop-backgrounds-compat.
 %setup -q -n openatlas-backgrounds
 
 %build
+# Fedora's XFCE (xfdesktop) looks for images/default.jxl: make a JPEG XL copy
+cjxl src/black-hole.png black-hole.jxl -d 1 --quiet
 
 %install
 d=%{buildroot}%{_datadir}/backgrounds/openatlas
 install -d $d
-install -pm 0644 src/black-hole.png src/cosmic-cliffs.jpg $d/
+install -pm 0644 src/black-hole.png src/cosmic-cliffs.jpg black-hole.jxl $d/
 ln -s black-hole.png $d/default.png
 
 # GNOME
@@ -66,6 +69,9 @@ b=%{buildroot}%{_datadir}/backgrounds
 install -d $b/images
 for n in default default-dark images/default images/default-5_4 images/default-16_9 images/default-16_10; do
   ln -s %{_datadir}/backgrounds/openatlas/black-hole.png $b/$n.png
+done
+for n in images/default images/default-dark; do
+  ln -s %{_datadir}/backgrounds/openatlas/black-hole.jxl $b/$n.jxl
 done
 # KDE's default wallpaper package name (kde-settings expects wallpapers/Default)
 ln -s OpenAtlas-black-hole %{buildroot}%{_datadir}/wallpapers/Default

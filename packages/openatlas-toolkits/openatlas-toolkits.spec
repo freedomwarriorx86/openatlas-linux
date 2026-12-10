@@ -1,6 +1,6 @@
 Name:           openatlas-toolkits
 Version:        1.0.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        OpenAtlas toolkits: one-step bundles for gaming, development and more
 License:        MIT
 URL:            https://github.com/OWNER/openatlas-linux
@@ -34,6 +34,7 @@ install -Dpm 0755 atlas-toolkit-gtk %{buildroot}%{_bindir}/atlas-toolkit-gtk
 install -d %{buildroot}%{_datadir}/openatlas/toolkits
 install -pm 0644 toolkits/*.toolkit %{buildroot}%{_datadir}/openatlas/toolkits/
 install -Dpm 0644 atlas-toolkit.desktop %{buildroot}%{_datadir}/applications/atlas-toolkit.desktop
+install -Dpm 0644 openatlas-toolkits.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/openatlas-toolkits.svg
 install -Dpm 0644 openatlas-toolkits-firstboot.service %{buildroot}%{_unitdir}/openatlas-toolkits-firstboot.service
 install -Dpm 0644 90-openatlas-toolkits.preset %{buildroot}%{_presetdir}/90-openatlas-toolkits.preset
 install -d %{buildroot}%{_sharedstatedir}/openatlas/toolkits
@@ -49,6 +50,7 @@ install -d %{buildroot}%{_sharedstatedir}/openatlas/toolkits
 %{_bindir}/atlas-toolkit-gtk
 %{_datadir}/openatlas/toolkits/
 %{_datadir}/applications/atlas-toolkit.desktop
+%{_datadir}/icons/hicolor/scalable/apps/openatlas-toolkits.svg
 %{_unitdir}/openatlas-toolkits-firstboot.service
 %{_presetdir}/90-openatlas-toolkits.preset
 %dir %{_sharedstatedir}/openatlas

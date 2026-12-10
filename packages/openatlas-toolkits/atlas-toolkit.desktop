@@ -4,6 +4,6 @@ Name=OpenAtlas Toolkits
 GenericName=Software bundles
 Comment=Install bundles of apps for gaming, development, creative work and more
 Exec=atlas-toolkit gui
-Icon=openatlas-logo-icon
+Icon=openatlas-toolkits
 Categories=System;PackageManager;Settings;
 Keywords=gaming;development;steam;toolkit;software;

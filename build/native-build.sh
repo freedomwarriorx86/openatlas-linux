@@ -13,7 +13,7 @@ VER=45
 grep -q '^ID=fedora' /etc/os-release || { echo "refusing: not a Fedora build machine" >&2; exit 1; }
 
 ALL=(openatlas-release openatlas-fonts openatlas-backgrounds openatlas-logos openatlas-plymouth
-     bibata-cursor-themes openatlas-sddm-theme openatlas-hyprland openatlas-toolkits openatlas-calamares openatlas-welcome)
+     bibata-cursor-themes openatlas-sddm-theme openatlas-hyprland openatlas-toolkits openatlas-calamares openatlas-welcome openatlas-xfce)
 
 cmd=${1:?usage: native-build.sh setup|rpms|iso|depcheck}; shift
 
@@ -34,8 +34,9 @@ rpms)
   tarpkg openatlas-fonts       1.0.0 src openatlas-fonts.spec
   tarpkg openatlas-backgrounds 1.0.0 src openatlas-backgrounds.spec
   tarpkg openatlas-hyprland    1.0.0 skel sddm openatlas-apply-hyprland waybar-logo.png openatlas-hyprland.spec
-  tarpkg openatlas-toolkits    1.0.0 atlas-toolkit atlas-toolkit-gtk toolkits atlas-toolkit.desktop \
+  tarpkg openatlas-toolkits    1.0.0 atlas-toolkit atlas-toolkit-gtk openatlas-toolkits.svg toolkits atlas-toolkit.desktop \
                                      openatlas-toolkits-firstboot.service 90-openatlas-toolkits.preset openatlas-toolkits.spec
+  tarpkg openatlas-xfce        1.0.0 skel openatlas-xfce.spec
   tarpkg openatlas-welcome     1.0.0 openatlas-welcome openatlas-welcome.desktop openatlas-welcome-autostart.desktop openatlas-welcome.spec
   tarpkg openatlas-calamares   1.0.0 etc branding live install-openatlas.desktop openatlas-install fix-boot-entries openatlas-calamares.spec
   tar -C "$ROOT/branding" -czf "$SRC/openatlas-branding-1.0.0.tar.gz" out

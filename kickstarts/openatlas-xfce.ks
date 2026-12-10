@@ -8,6 +8,7 @@
 @xfce-media
 lightdm
 lightdm-gtk
+openatlas-xfce
 %end
 
 %post

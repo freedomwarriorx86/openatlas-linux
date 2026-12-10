@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- OpenAtlas Toolkits: a bundle of tiles, one already added (amber = the OpenAtlas planet) -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#0B1430"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="none" stroke="#22305A" stroke-width="2"/>
+  <g stroke="#5EEAD4" stroke-width="6" fill="none">
+    <rect x="26" y="26" width="32" height="32" rx="9"/>
+    <rect x="70" y="26" width="32" height="32" rx="9"/>
+    <rect x="26" y="70" width="32" height="32" rx="9"/>
+  </g>
+  <rect x="67" y="67" width="38" height="38" rx="10" fill="#FFB86B"/>
+  <path d="M86 77v18M77 86h18" stroke="#2A1500" stroke-width="6" stroke-linecap="round"/>
+</svg>
