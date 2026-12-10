@@ -13,7 +13,7 @@ VER=45
 grep -q '^ID=fedora' /etc/os-release || { echo "refusing: not a Fedora build machine" >&2; exit 1; }
 
 ALL=(openatlas-release openatlas-fonts openatlas-backgrounds openatlas-logos openatlas-plymouth
-     bibata-cursor-themes openatlas-sddm-theme openatlas-hyprland openatlas-toolkits openatlas-calamares)
+     bibata-cursor-themes openatlas-sddm-theme openatlas-hyprland openatlas-toolkits openatlas-calamares openatlas-welcome)
 
 cmd=${1:?usage: native-build.sh setup|rpms|iso|depcheck}; shift
 
@@ -33,9 +33,10 @@ rpms)
   tarpkg() { local n=$1 v=$2; shift 2; tar -C "$ROOT/packages" -czf "$SRC/$n-$v.tar.gz" "${@/#/$n/}"; }
   tarpkg openatlas-fonts       1.0.0 src openatlas-fonts.spec
   tarpkg openatlas-backgrounds 1.0.0 src openatlas-backgrounds.spec
-  tarpkg openatlas-hyprland    1.0.0 skel openatlas-apply-hyprland waybar-logo.png openatlas-hyprland.spec
+  tarpkg openatlas-hyprland    1.0.0 skel sddm openatlas-apply-hyprland waybar-logo.png openatlas-hyprland.spec
   tarpkg openatlas-toolkits    1.0.0 atlas-toolkit toolkits atlas-toolkit.desktop \
                                      openatlas-toolkits-firstboot.service 90-openatlas-toolkits.preset openatlas-toolkits.spec
+  tarpkg openatlas-welcome     1.0.0 openatlas-welcome openatlas-welcome.desktop openatlas-welcome-autostart.desktop openatlas-welcome.spec
   tarpkg openatlas-calamares   1.0.0 etc branding live install-openatlas.desktop openatlas-install fix-boot-entries openatlas-calamares.spec
   tar -C "$ROOT/branding" -czf "$SRC/openatlas-branding-1.0.0.tar.gz" out
   for d in "$ROOT"/packages/*/; do find "$d" -maxdepth 1 -type f ! -name '*.spec' -exec cp {} "$SRC/" \; ; done

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to OpenAtlas
+Comment=Shortcuts, toolkits and where to start
+Exec=openatlas-welcome
+Icon=openatlas-logo-icon
+Categories=System;Documentation;
+Keywords=welcome;help;shortcuts;getting started;

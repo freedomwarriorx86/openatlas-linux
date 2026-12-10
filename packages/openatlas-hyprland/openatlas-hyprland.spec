@@ -1,6 +1,6 @@
 Name:           openatlas-hyprland
 Version:        1.0.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        OpenAtlas Hyprland desktop (configs and dependencies)
 License:        MIT
 URL:            https://github.com/OWNER/openatlas-linux
@@ -61,6 +61,7 @@ chmod 0755 %{buildroot}%{_sysconfdir}/skel/.config/hypr/scripts/*.sh \
            %{buildroot}%{_sysconfdir}/skel/.config/hypr/lockscreen/build.sh
 install -Dpm 0755 openatlas-apply-hyprland %{buildroot}%{_bindir}/openatlas-apply-hyprland
 install -Dpm 0644 waybar-logo.png %{buildroot}%{_datadir}/openatlas/brand/waybar-logo.png
+install -Dpm 0644 sddm/20-openatlas-hyprland.conf %{buildroot}%{_prefix}/lib/sddm/sddm.conf.d/20-openatlas-hyprland.conf
 
 %files
 %config(noreplace) %{_sysconfdir}/skel/.config/hypr
@@ -69,6 +70,7 @@ install -Dpm 0644 waybar-logo.png %{buildroot}%{_datadir}/openatlas/brand/waybar
 %config(noreplace) %{_sysconfdir}/skel/.config/kitty
 %config(noreplace) %{_sysconfdir}/skel/.config/mako
 %config(noreplace) %{_sysconfdir}/skel/.config/wofi
+%{_prefix}/lib/sddm/sddm.conf.d/20-openatlas-hyprland.conf
 %{_bindir}/openatlas-apply-hyprland
 %{_datadir}/openatlas/brand/waybar-logo.png
 

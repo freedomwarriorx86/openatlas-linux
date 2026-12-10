@@ -1,6 +1,6 @@
 Name:           openatlas-calamares
 Version:        1.0.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        OpenAtlas installer configuration and branding for Calamares
 License:        MIT
 URL:            https://github.com/OWNER/openatlas-linux

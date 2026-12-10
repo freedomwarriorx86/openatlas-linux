@@ -49,6 +49,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("mako")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("/usr/libexec/hyprpolkitagent")
+    hl.exec_cmd("openatlas-welcome --first-run")  -- shows once, on the first login
 end)
 
 ---------------- LOOK (sway: default_border none, gaps 15/15) ----------------

@@ -1,0 +1,148 @@
+#!/usr/bin/python3
+"""OpenAtlas Welcome: a short first-login guide.
+
+  openatlas-welcome               open the window
+  openatlas-welcome --first-run   open it only on the first login (used by autostart)
+  openatlas-welcome --selftest    build the window without showing it, then exit
+"""
+import os
+import subprocess
+import sys
+
+import gi
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
+
+APP_ID = "org.openatlas.Welcome"
+STATE_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "openatlas")
+SEEN = os.path.join(STATE_DIR, "welcome-seen")
+ALWAYS = os.path.join(STATE_DIR, "welcome-at-login")
+
+CSS = b"""
+window.openatlas { background-color: #060912; }
+.openatlas .title-1 { font-family: "Unbounded"; font-weight: 600; letter-spacing: -0.02em; }
+.openatlas .lead { color: #97A6C2; font-size: 1.05em; }
+.openatlas .keycap {
+  font-family: "Departure Mono", monospace; font-size: 0.92em;
+  padding: 2px 8px; border-radius: 6px;
+  background-color: #0B1222; color: #EAF0FB; border: 1px solid #1F2C47;
+}
+.openatlas .hint { color: #97A6C2; font-size: 0.92em; }
+.openatlas button.suggested-action { background-color: #5EEAD4; color: #06231F; }
+.openatlas preferencesgroup > box > box > list { background-color: #0B1222; }
+"""
+
+# Shortcuts of the OpenAtlas Hyprland desktop (packages/openatlas-hyprland/skel/.config/hypr/hyprland.lua)
+HYPRLAND_KEYS = [
+    ("Open a terminal", ["Super", "Enter"]),
+    ("Find and open apps", ["Super", "X"]),
+    ("Switch workspace", ["Super", "1 … 5"]),
+    ("Move a window to a workspace", ["Super", "Shift", "1 … 5"]),
+    ("Make a window full screen", ["Super", "F"]),
+    ("Close a window", ["Super", "Shift", "Q"]),
+    ("Lock the screen", ["Super", "L"]),
+    ("Log out or shut down", ["Super", "Shift", "E"]),
+]
+
+
+def keycaps(keys):
+    box = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
+    for i, k in enumerate(keys):
+        if i:
+            box.append(Gtk.Label(label="+", css_classes=["hint"]))
+        box.append(Gtk.Label(label=k, css_classes=["keycap"]))
+    return box
+
+
+def is_hyprland():
+    return "hyprland" in os.environ.get("XDG_CURRENT_DESKTOP", "").lower() or bool(os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"))
+
+
+class Welcome(Adw.Application):
+    def __init__(self, show=True):
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.NON_UNIQUE)
+        self.show = show
+        self.connect("activate", self.on_activate)
+
+    def on_activate(self, app):
+        Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
+        css = Gtk.CssProvider()
+        css.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        win = Adw.ApplicationWindow(application=app, title="Welcome to OpenAtlas", default_width=640, default_height=720)
+        win.add_css_class("openatlas")
+        page = Adw.PreferencesPage()
+
+        head = Adw.PreferencesGroup()
+        top = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_top=12, margin_bottom=6)
+        logo = Gtk.Image.new_from_icon_name("openatlas-logo-icon")
+        logo.set_pixel_size(64)
+        logo.set_halign(Gtk.Align.START)
+        top.append(logo)
+        top.append(Gtk.Label(label="Welcome to OpenAtlas", xalign=0, css_classes=["title-1"]))
+        top.append(Gtk.Label(label="Everything here is free software: you can use it, read it, share it and change it. "
+                                   "Here is how to find your way around.", xalign=0, wrap=True, css_classes=["lead"]))
+        head.add(top)
+        page.add(head)
+
+        if is_hyprland():
+            keys = Adw.PreferencesGroup(title="Getting around",
+                                        description="OpenAtlas runs Hyprland: windows tile themselves, and the Super key "
+                                                    "(the one with the Windows logo) does most things.")
+            for what, combo in HYPRLAND_KEYS:
+                row = Adw.ActionRow(title=what)
+                row.add_suffix(keycaps(combo))
+                keys.add(row)
+            tip = Adw.ActionRow(title="Super key not working?",
+                                subtitle="Some laptops can lock the Windows key. Try Fn + Windows, or use Ctrl + Alt + T for a terminal.")
+            keys.add(tip)
+            page.add(keys)
+
+        soft = Adw.PreferencesGroup(title="Adding software")
+        tk = Adw.ActionRow(title="Toolkits", subtitle="Gaming, development, science and more, each in one step.")
+        open_tk = Gtk.Button(label="Open Toolkits", valign=Gtk.Align.CENTER)
+        open_tk.connect("clicked", lambda *_: subprocess.Popen(["atlas-toolkit", "gui"], start_new_session=True))
+        tk.add_suffix(open_tk)
+        soft.add(tk)
+        soft.add(Adw.ActionRow(title="Free software first",
+                               subtitle="OpenAtlas only installs free software unless you choose otherwise. "
+                                        "Proprietary apps such as Steam or the NVIDIA driver are labelled and always ask first."))
+        page.add(soft)
+
+        end = Adw.PreferencesGroup()
+        again = Adw.SwitchRow(title="Show this window at every login", active=os.path.exists(ALWAYS))
+        again.connect("notify::active", self.on_again)
+        end.add(again)
+        go = Gtk.Button(label="Get started", halign=Gtk.Align.END, margin_top=12, css_classes=["suggested-action", "pill"])
+        go.connect("clicked", lambda *_: win.close())
+        end.add(go)
+        page.add(end)
+
+        win.set_content(page)
+        os.makedirs(STATE_DIR, exist_ok=True)
+        open(SEEN, "a").close()
+        if self.show:
+            win.present()
+        else:
+            print("ok: window built")
+            self.quit()
+
+    def on_again(self, row, _pspec):
+        if row.get_active():
+            open(ALWAYS, "a").close()
+        elif os.path.exists(ALWAYS):
+            os.remove(ALWAYS)
+
+
+def main():
+    args = sys.argv[1:]
+    if "--first-run" in args and os.path.exists(SEEN) and not os.path.exists(ALWAYS):
+        return 0
+    app = Welcome(show="--selftest" not in args)
+    return app.run([sys.argv[0]])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

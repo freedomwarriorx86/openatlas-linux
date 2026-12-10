@@ -62,6 +62,7 @@ openatlas-backgrounds-compat
 openatlas-fonts
 openatlas-plymouth
 openatlas-toolkits
+openatlas-welcome
 bibata-cursor-themes
 -fedora-release*
 -fedora-logos*

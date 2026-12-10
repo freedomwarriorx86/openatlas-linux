@@ -15,6 +15,10 @@ for f in /usr/share/applications/calamares.desktop /usr/share/applications/io.ca
   [ -f "$f" ] && ! grep -q '^NoDisplay=true' "$f" && sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "$f"
 done
 
+# No first-login Welcome window in the live session: people are here to try or install
+mkdir -p /home/liveuser/.config/openatlas && touch /home/liveuser/.config/openatlas/welcome-seen
+chown -R liveuser: /home/liveuser/.config/openatlas
+
 # Installer icon on the desktop (KDE, XFCE) and in the menu
 mkdir -p /home/liveuser/Desktop
 cp /usr/share/applications/install-openatlas.desktop /home/liveuser/Desktop/

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to OpenAtlas
+Exec=openatlas-welcome --first-run
+Icon=openatlas-logo-icon
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

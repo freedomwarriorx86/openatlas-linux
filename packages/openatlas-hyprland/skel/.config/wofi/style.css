@@ -1,65 +1,39 @@
-/* Keyframes for fade-in effect */
-@keyframes fadeInLeft {
-    0% {
-        opacity: 0;
-    }
-    30% {
-        opacity: 1;
-    }
-    60% {
-        opacity: 0;
-    }
-    100% {
-        opacity: 1;
-    }
-}
+/* OpenAtlas launcher (wofi): night-sky panel, teal for the selected entry */
+* { font-family: "Departure Mono", monospace; font-size: 14px; }
 
-/* Styles for the main window */
 window {
-    animation-name: fadeInLeft;
-    animation-duration: 0.5s;
-    border: 1px solid rgba(255, 255, 255, 0.5); /* Semi-transparent white border */
-    background-color: #1a1a1a; /* Very dark gray background color */
-    font-family: "Departure Mono", monospace; /* Added monospace fallback */
+    background-color: rgba(6, 9, 18, 0.94);
+    border: 1px solid #1F2C47;
+    border-radius: 12px;
 }
 
-/* Styles for the input element */
+#outer-box { padding: 10px; }
+
 #input {
-    margin: 5px;
-    border: none;
-    background-color: #333333; /* Dark gray background */
-    color: #e0e0e0; /* Light gray text color for contrast */
+    margin: 0 0 8px 0;
+    padding: 8px 12px;
+    border: 1px solid #1F2C47;
+    border-radius: 8px;
+    background-color: #0B1222;
+    color: #EAF0FB;
+    caret-color: #5EEAD4;
 }
+#input:focus { border-color: #5EEAD4; box-shadow: none; }
+#input image { color: #5EEAD4; }
 
-/* Styles for inner box */
-#inner-box {
-    margin: 5px;
-    border: none;
-    background-color: #1a1a1a; /* Very dark gray background matching window */
+#inner-box, #scroll { background-color: transparent; }
+
+#entry {
+    padding: 7px 10px;
+    border-radius: 8px;
+    color: #97A6C2;
 }
+#entry image { margin-right: 10px; }
+#entry #text { color: #C9D3E6; }
 
-/* Styles for outer box */
-#outer-box {
-    margin: 5px;
-    border: none;
-    background-color: #1a1a1a; /* Very dark gray background matching window */
-}
-
-/* Styles for scroll area */
-#scroll {
-    margin: 0;
-    border: none;
-}
-
-/* Styles for text elements */
-#text {
-    margin: 5px;
-    border: none;
-    color: #e0e0e0; /* Light gray text color for contrast */
-}
-
-/* Styles for selected entry */
 #entry:selected {
-    background-color: #333333; /* Dark gray background for selected entry */
-    color: #ffffff; /* White text color for selected entry */
+    background-color: rgba(94, 234, 212, 0.12);
+    outline: none;
+    box-shadow: inset 3px 0 0 #5EEAD4;
 }
+#entry:selected #text { color: #EAF0FB; }
