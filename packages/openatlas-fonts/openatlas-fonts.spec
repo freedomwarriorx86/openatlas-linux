@@ -3,7 +3,7 @@ Version:        1.0.0
 Release:        1%{?dist}
 Summary:        Fonts used by the OpenAtlas brand and desktop
 License:        OFL-1.1
-URL:            https://github.com/OWNER/openatlas-linux
+URL:            https://github.com/freedomwarriorx86/openatlas-linux
 Source0:        openatlas-fonts-%{version}.tar.gz
 BuildArch:      noarch
 Requires:       fontconfig

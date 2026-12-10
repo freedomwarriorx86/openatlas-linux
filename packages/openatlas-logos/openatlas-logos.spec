@@ -7,7 +7,7 @@ Version:        1.0.0
 Release:        1%{?dist}
 Summary:        OpenAtlas icons and pictures
 License:        GPL-2.0-only AND MIT
-URL:            https://github.com/OWNER/openatlas-linux
+URL:            https://github.com/freedomwarriorx86/openatlas-linux
 Source0:        https://codeberg.org/fedora-offbrand/generic-logos/archive/generic-logos-%{gl_version}-1.tar.gz#/generic-logos-%{gl_version}.tar.gz
 # branding/out from the openatlas-linux repo (make sources)
 Source1:        openatlas-branding-%{version}.tar.gz

@@ -9,7 +9,7 @@ Version:        %{dist_version}
 Release:        1
 Summary:        OpenAtlas release files
 License:        MIT
-URL:            https://github.com/OWNER/openatlas-linux
+URL:            https://github.com/freedomwarriorx86/openatlas-linux
 Source0:        LICENSE
 Source1:        openatlas.repo
 BuildArch:      noarch
@@ -62,8 +62,8 @@ PRETTY_NAME="OpenAtlas %{dist_version} (%{release_name})"
 ANSI_COLOR="38;2;94;234;212"
 LOGO=openatlas-logo-icon
 CPE_NAME="cpe:/o:openatlas:openatlas:%{dist_version}"
-HOME_URL="https://github.com/OWNER/openatlas-linux"
-BUG_REPORT_URL="https://github.com/OWNER/openatlas-linux/issues"
+HOME_URL="https://github.com/freedomwarriorx86/openatlas-linux"
+BUG_REPORT_URL="https://github.com/freedomwarriorx86/openatlas-linux/issues"
 OSR
 ln -s ../usr/lib/os-release %{buildroot}%{_sysconfdir}/os-release
 

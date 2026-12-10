@@ -69,9 +69,23 @@ logo packages are replaced by `openatlas-release` (forked from `generic-release`
 and `openatlas-logos`. OpenAtlas packaging is MIT; bundled art and fonts keep
 their own licences (see each package).
 
+## Testing
+
+```sh
+build/smoke-vm.sh hyprland            # boot an ISO headlessly, save screenshots to _build/
+build/install-test.sh hyprland        # unattended install to a blank VM disk, then boot it and log in
+build/build-editions.sh hyprland kde  # build several editions and boot-test each
+```
+
+All of these run QEMU with no window and need no root.
+
 ## Roadmap
 
-- [ ] First ISO build + VM test of every edition
-- [ ] Publish packages on Copr (set `COPR_OWNER`), replace `OWNER` URLs
+- [x] First ISO build + VM boot test of every edition (Hyprland, KDE, XFCE, GNOME)
+- [x] Hyprland edition installs end to end and boots on its own
+- [x] First-login Welcome window; Toolkits as a real GTK window
+- [ ] Install-test the KDE, XFCE and GNOME editions
+- [ ] Test on real hardware
+- [ ] Publish packages on Copr (set `COPR_OWNER`; `@OWNER@` in openatlas.repo)
 - [ ] OpenAtlas Atomic (bootc image on Fedora Atomic)
 - [ ] OpenAtlas Edu (smartboards, teachers)

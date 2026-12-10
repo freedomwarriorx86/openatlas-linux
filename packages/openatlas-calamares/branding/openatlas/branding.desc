@@ -16,10 +16,10 @@ strings:
     versionedName:       "OpenAtlas @VERSION@"
     shortVersionedName:  "OpenAtlas @VERSION@"
     bootloaderEntryName: "OpenAtlas"
-    productUrl:          "https://github.com/OWNER/openatlas-linux"
-    supportUrl:          "https://github.com/OWNER/openatlas-linux/issues"
-    knownIssuesUrl:      "https://github.com/OWNER/openatlas-linux/issues"
-    releaseNotesUrl:     "https://github.com/OWNER/openatlas-linux/releases"
+    productUrl:          "https://github.com/freedomwarriorx86/openatlas-linux"
+    supportUrl:          "https://github.com/freedomwarriorx86/openatlas-linux/issues"
+    knownIssuesUrl:      "https://github.com/freedomwarriorx86/openatlas-linux/issues"
+    releaseNotesUrl:     "https://github.com/freedomwarriorx86/openatlas-linux/releases"
 
 images:
     productLogo:         "logo.png"

@@ -3,7 +3,7 @@ Version:        1.0.0
 Release:        2%{?dist}
 Summary:        OpenAtlas desktop wallpapers
 License:        LicenseRef-NASA-Public-Domain AND CC-BY-4.0
-URL:            https://github.com/OWNER/openatlas-linux
+URL:            https://github.com/freedomwarriorx86/openatlas-linux
 Source0:        openatlas-backgrounds-%{version}.tar.gz
 BuildRequires:  libjxl-utils
 BuildArch:      noarch

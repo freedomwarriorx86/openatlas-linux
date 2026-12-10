@@ -3,7 +3,7 @@ Version:        1.0.0
 Release:        1%{?dist}
 Summary:        OpenAtlas defaults for the XFCE edition
 License:        MIT
-URL:            https://github.com/OWNER/openatlas-linux
+URL:            https://github.com/freedomwarriorx86/openatlas-linux
 Source0:        openatlas-xfce-%{version}.tar.gz
 BuildArch:      noarch
 Requires:       xfce4-settings

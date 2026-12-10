@@ -3,7 +3,7 @@ Version:        1.0.0
 Release:        2%{?dist}
 Summary:        OpenAtlas Welcome: a short first-login guide
 License:        MIT
-URL:            https://github.com/OWNER/openatlas-linux
+URL:            https://github.com/freedomwarriorx86/openatlas-linux
 Source0:        openatlas-welcome-%{version}.tar.gz
 BuildArch:      noarch
 Requires:       python3-gobject

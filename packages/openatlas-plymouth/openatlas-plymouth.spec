@@ -3,7 +3,7 @@ Version:        1.0.0
 Release:        1%{?dist}
 Summary:        OpenAtlas boot splash (Plymouth theme)
 License:        MIT
-URL:            https://github.com/OWNER/openatlas-linux
+URL:            https://github.com/freedomwarriorx86/openatlas-linux
 Source0:        openatlas.plymouth
 Source1:        watermark.png
 BuildArch:      noarch

@@ -3,7 +3,7 @@ Version:        1.0.0
 Release:        3%{?dist}
 Summary:        OpenAtlas toolkits: one-step bundles for gaming, development and more
 License:        MIT
-URL:            https://github.com/OWNER/openatlas-linux
+URL:            https://github.com/freedomwarriorx86/openatlas-linux
 Source0:        openatlas-toolkits-%{version}.tar.gz
 BuildArch:      noarch
 BuildRequires:  systemd-rpm-macros
