@@ -2,6 +2,7 @@
 # Build several editions one after another in the build VM, then boot each ISO headlessly
 # and save screenshots (_build/smoke-<edition>-*.png). Opens no windows; needs no root.
 #   build/build-editions.sh kde xfce gnome
+#   RPMS="openatlas-hyprland openatlas-welcome" build/build-editions.sh hyprland
 set -uo pipefail
 cd "$(dirname "$0")/.."
 EDS=("${@:-kde xfce gnome}"); [ $# -eq 0 ] && EDS=(kde xfce gnome)
@@ -11,7 +12,8 @@ w() { local s; s=$(date +%s); until [ $(( $(date +%s) - s )) -ge "$1" ]; do slee
 
 up || nice -n 10 build/vm.sh start >/dev/null
 log "VM up"
-build/vm.sh rpms > _build/vm-rpms-editions.out 2>&1; log "rpms exit $?"
+# RPMS="pkg ..." builds only those (default: all). A failed package build doesn't stop the ISOs.
+build/vm.sh rpms ${RPMS:-} > _build/vm-rpms-editions.out 2>&1; log "rpms exit $?"
 for ed in "${EDS[@]}"; do
   log "building $ed"
   build/vm.sh iso "$ed" > "_build/vm-iso-$ed.out" 2>&1
