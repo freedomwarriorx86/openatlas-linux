@@ -1,6 +1,6 @@
 Name:           openatlas-welcome
 Version:        1.0.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        OpenAtlas Welcome: a short first-login guide
 License:        MIT
 URL:            https://github.com/OWNER/openatlas-linux

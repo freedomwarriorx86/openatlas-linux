@@ -8,7 +8,7 @@ click and type through QEMU's QMP socket. Opens no window and needs no root.
   build/drive-vm.py shot out.png
   build/drive-vm.py click X Y [right|double]   # screen pixels of the last screenshot size
   build/drive-vm.py move X Y
-  build/drive-vm.py type "some text"
+  build/drive-vm.py type "some text" [--tr]   (--tr: guest keyboard is Turkish Q)
   build/drive-vm.py key ret | tab | esc | ctrl-alt-t | meta-ret ...
   build/drive-vm.py stop
 """
@@ -120,6 +120,9 @@ def main():
                    "'": "apostrophe", "~": ("shift", "grave_accent"), "*": ("shift", "8"), "(": ("shift", "9"),
                    ")": ("shift", "0"), ";": "semicolon", "[": "bracket_left", "]": "bracket_right", "#": ("shift", "3"),
                    "\n": "ret"}
+        if len(a) > 2 and a[2] == "--tr":  # the guest uses the Turkish Q layout
+            special.update({"/": ("shift", "7"), ".": "slash", "-": "equal", "i": "apostrophe",
+                            "*": "minus", ":": ("shift", "slash"), "_": ("shift", "equal")})
         cmds = []
         for ch in a[1]:
             if ch in special:

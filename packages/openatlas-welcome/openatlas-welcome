@@ -5,6 +5,7 @@
   openatlas-welcome --first-run   open it only on the first login (used by autostart)
   openatlas-welcome --selftest    build the window without showing it, then exit
 """
+import fcntl
 import os
 import subprocess
 import sys
@@ -139,8 +140,15 @@ class Welcome(Adw.Application):
 
 def main():
     args = sys.argv[1:]
-    if "--first-run" in args and os.path.exists(SEEN) and not os.path.exists(ALWAYS):
-        return 0
+    if "--first-run" in args:
+        if os.path.exists(SEEN) and not os.path.exists(ALWAYS):
+            return 0
+        # Autostart can fire twice (XDG autostart under uwsm, plus the Hyprland config): one per session.
+        lock = open(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "openatlas-welcome.lock"), "w")
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return 0
     app = Welcome(show="--selftest" not in args)
     return app.run([sys.argv[0]])
 
