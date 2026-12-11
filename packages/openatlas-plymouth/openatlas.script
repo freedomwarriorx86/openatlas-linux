@@ -1,77 +1,137 @@
 # OpenAtlas boot splash (Plymouth script theme)
-# The OpenAtlas ring, with the amber planet travelling along the logo's tilted orbit
-# (an ellipse rx 12, ry 5, rotated -25 degrees in the 28-unit logo), and the wordmark below.
-# Also handles disk-encryption passwords, questions and boot messages.
+#
+# The logo completes itself as the computer boots. The ring is there from the start; the amber
+# planet sets out from its resting place and draws its orbit (the logo's ellipse: rx 12, ry 5,
+# tilted -25 degrees in the 28-unit logo) as boot progress goes from 0 to 1. When boot ends the
+# orbit is closed and the full logo is on screen. While progress stalls the planet waits and
+# breathes. Also: disk-encryption passwords, questions and boot messages.
 
 Window.SetBackgroundTopColor(0.024, 0.035, 0.071);      # #060912
 Window.SetBackgroundBottomColor(0.024, 0.035, 0.071);
 
 global.sw = Window.GetWidth();
 global.sh = Window.GetHeight();
-# Artwork is drawn at 2x; size it to the screen (1.0 at 1080p).
-global.scale = sh / 1080;
-if (global.scale < 0.6) global.scale = 0.6;
-if (global.scale > 2) global.scale = 2;
+global.u = sh / 1080;                  # 1.0 at 1080p
+if (global.u < 0.6) global.u = 0.6;
+if (global.u > 2) global.u = 2;
 
-fun load(name) {
+global.ring_px = 220 * global.u;       # artwork is drawn at 2x (ring 400 px)
+global.f = global.ring_px / 400;
+
+fun scaled(name, factor) {
   img = Image(name);
-  return img.Scale(img.GetWidth() * global.scale / 2, img.GetHeight() * global.scale / 2);
+  return img.Scale(img.GetWidth() * factor, img.GetHeight() * factor);
 }
 
-global.ring_img = load("ring.png");
-global.planet_img = load("planet.png");
-global.word_img = load("wordmark.png");
+global.ring_img = scaled("ring.png", global.f);
+global.dot_img = scaled("dot.png", global.f);
+global.planet_img = scaled("planet.png", global.f);
+global.word_img = scaled("wordmark.png", 28 * global.u / 52);
 
 global.cx = Window.GetX() + sw / 2;
-global.cy = Window.GetY() + sh / 2 - 34 * global.scale;
+global.cy = Window.GetY() + sh / 2 - 20 * global.u;
 
 global.ring = Sprite(global.ring_img);
 global.ring.SetPosition(global.cx - global.ring_img.GetWidth() / 2, global.cy - global.ring_img.GetHeight() / 2, 1);
 
 global.word = Sprite(global.word_img);
-global.word_y = global.cy + global.ring_img.GetHeight() / 2 + 40 * global.scale;
-global.word.SetPosition(global.cx - global.word_img.GetWidth() / 2, global.word_y, 1);
+global.word.SetPosition(global.cx - global.word_img.GetWidth() / 2, Window.GetY() + sh * 0.86, 1);
+global.word.SetOpacity(0.85);
 
-global.planet = Sprite(global.planet_img);
-global.planet.SetZ(3);
-
-# logo units -> pixels (the ring image spans the 28-unit logo exactly)
-global.k = global.ring_img.GetWidth() / 28;
+# ---- the orbit, as a line of dots revealed by progress ----
+global.k = global.ring_img.GetWidth() / 28;          # logo units -> pixels
 global.ca = Math.Cos(-25 * Math.Pi / 180);
 global.sa = Math.Sin(-25 * Math.Pi / 180);
-global.t = 0.57;   # start where the planet sits in the logo (upper right)
+global.t0 = 0.57;                                    # the planet's resting place in the logo
+global.N = 180;
+
+fun orbit_x(t) {
+  return global.cx + 12 * global.k * Math.Cos(t) * global.ca - 5 * global.k * Math.Sin(t) * global.sa;
+}
+fun orbit_y(t) {
+  return global.cy + 12 * global.k * Math.Cos(t) * global.sa + 5 * global.k * Math.Sin(t) * global.ca;
+}
+
+for (i = 0; i <= global.N; i++) {
+  t = global.t0 + 2 * Math.Pi * i / global.N;
+  global.dots[i] = Sprite(global.dot_img);
+  global.dots[i].SetPosition(orbit_x(t) - global.dot_img.GetWidth() / 2, orbit_y(t) - global.dot_img.GetHeight() / 2, 2);
+  global.dots[i].SetOpacity(0);
+}
+global.shown = -1;
+
+global.planet = Sprite(global.planet_img);
+global.target = 0;      # boot progress, 0..1
+global.drawn = 0;       # what is on screen, eases toward target
+global.clock = 0;
+
+fun place_planet(p) {
+  t = global.t0 + 2 * Math.Pi * p;
+  global.planet.SetPosition(orbit_x(t) - global.planet_img.GetWidth() / 2, orbit_y(t) - global.planet_img.GetHeight() / 2, 3);
+}
+
+fun reveal(p) {
+  n = Math.Int(global.N * p);
+  if (n > global.N) n = global.N;
+  while (global.shown < n) {
+    global.shown = global.shown + 1;
+    global.dots[global.shown].SetOpacity(1);
+  }
+}
+
+fun progress(duration, value) {
+  if (value > global.target) global.target = value;
+}
+Plymouth.SetBootProgressFunction(progress);
 
 fun refresh() {
-  global.t = global.t + 0.035;
-  ex = 12 * global.k * Math.Cos(global.t);
-  ey = 5 * global.k * Math.Sin(global.t);
-  px = global.cx + ex * global.ca - ey * global.sa;
-  py = global.cy + ex * global.sa + ey * global.ca;
-  global.planet.SetPosition(px - global.planet_img.GetWidth() / 2, py - global.planet_img.GetHeight() / 2, 3);
+  global.clock = global.clock + 1;
+  gap = global.target - global.drawn;
+  if (gap > 0.0005) global.drawn = global.drawn + gap * 0.08;   # ease, never jump
+  place_planet(global.drawn);
+  reveal(global.drawn);
+  # while waiting, the planet breathes
+  if (gap < 0.002) global.planet.SetOpacity(0.82 + 0.18 * Math.Sin(global.clock * 0.08));
+  else global.planet.SetOpacity(1);
 }
 Plymouth.SetRefreshFunction(refresh);
 
+# Shutting down or updating: show the finished logo.
+mode = Plymouth.GetMode();
+if (mode != "boot") {
+  global.target = 1;
+  global.drawn = 1;
+  reveal(1);
+}
+place_planet(global.drawn);
+
+fun quit() {
+  global.target = 1;
+}
+Plymouth.SetQuitFunction(quit);
+
 # ---- passwords (encrypted disks), questions and messages ----
 fun text(s, r, g, b, size) {
-  return Image.Text(s, r, g, b, 1, "Sans " + size);
+  return Image.Text(s, r, g, b, 1, "Sans " + Math.Int(size * global.u));
 }
 
-fun place_below(sprite, img, row) {
-  sprite.SetPosition(global.cx - img.GetWidth() / 2, global.word_y + global.word_img.GetHeight() + (28 + row * 34) * global.scale, 5);
+fun place(sprite, img, row) {
+  sprite.SetPosition(global.cx - img.GetWidth() / 2,
+                     global.cy + global.ring_px / 2 + (52 + row * 34) * global.u, 5);
 }
 
 fun show_prompt(prompt, answer) {
-  global.prompt_img = text(prompt, 0.92, 0.94, 0.98, 13);
+  global.prompt_img = text(prompt, 0.92, 0.94, 0.98, 15);
   global.prompt_sprite = Sprite(global.prompt_img);
-  place_below(global.prompt_sprite, global.prompt_img, 0);
-  global.answer_img = text(answer + " ", 0.37, 0.92, 0.83, 16);
+  place(global.prompt_sprite, global.prompt_img, 0);
+  global.answer_img = text(answer + " ", 0.37, 0.92, 0.83, 20);
   global.answer_sprite = Sprite(global.answer_img);
-  place_below(global.answer_sprite, global.answer_img, 1);
+  place(global.answer_sprite, global.answer_img, 1);
 }
 
 fun display_password(prompt, bullets) {
   dots = "";
-  for (i = 0; i < bullets; i++) dots = dots + "•";
+  for (i = 0; i < bullets; i++) dots = dots + "• ";
   if (prompt == "") prompt = "Disk password";
   show_prompt(prompt, dots);
 }
@@ -89,8 +149,8 @@ fun display_normal() {
 Plymouth.SetDisplayNormalFunction(display_normal);
 
 fun message(s) {
-  global.msg_img = text(s, 0.59, 0.65, 0.76, 11);
+  global.msg_img = text(s, 0.59, 0.65, 0.76, 12);
   global.msg_sprite = Sprite(global.msg_img);
-  global.msg_sprite.SetPosition(global.cx - global.msg_img.GetWidth() / 2, Window.GetY() + sh - 60 * global.scale, 5);
+  global.msg_sprite.SetPosition(global.cx - global.msg_img.GetWidth() / 2, Window.GetY() + sh * 0.93, 5);
 }
 Plymouth.SetMessageFunction(message);

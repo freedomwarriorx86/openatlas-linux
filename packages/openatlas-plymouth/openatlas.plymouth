@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=OpenAtlas
-Description=OpenAtlas boot splash: the OpenAtlas ring with the planet travelling its orbit, on deep-space black.
+Description=OpenAtlas boot splash: the planet draws its orbit around the OpenAtlas ring as the computer boots.
 ModuleName=script
 
 [script]
