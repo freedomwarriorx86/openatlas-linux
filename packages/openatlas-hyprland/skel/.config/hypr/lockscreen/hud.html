@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
 <!-- OpenAtlas lock screen HUD. Rendered transparent by headless Chrome, then composited onto
-     /usr/share/backgrounds/openatlas/black-hole.png  (see ~/.config/hypr/lockscreen/build.sh) -->
+     /usr/share/backgrounds/openatlas/saturn-cassini.jpg  (see ~/.config/hypr/lockscreen/build.sh) -->
 <style>
 @font-face{font-family:"UNB";src:url("file:///usr/share/fonts/openatlas/Unbounded.ttf");font-weight:200 900}
 .w{font-family:"UNB",sans-serif;font-weight:600}
@@ -79,7 +79,7 @@ svg{display:block}
   <path d="M730 28l16 16H1174l16-16"/><path d="M730 1052l16-16H1174l16 16"/>
 </g>
 <text x="960" y="39" text-anchor="middle" class="m" font-size="13" fill="#5EEAD4" letter-spacing="6">OPENATLAS // SECURE TERMINAL</text>
-<text x="960" y="1047" text-anchor="middle" class="m" font-size="11" fill="#97A6C2" letter-spacing="4">FREE · AS IN · FREEDOM</text>
+<text x="960" y="1047" text-anchor="middle" class="m" font-size="11" fill="#97A6C2" letter-spacing="4">FREE · OPEN-SOURCE · SKY TOOLS</text>
 
 <!-- vertical wordmark on the left edge -->
 <text transform="translate(52,748) rotate(-90)" class="w" font-size="20" fill="#EAF0FB" fill-opacity=".5" letter-spacing="-.6">OpenAtlas</text>
@@ -116,38 +116,38 @@ svg{display:block}
   <rect x="273" y="3" width="4" height="19"/>
 </g>
 
-<!-- ===== black hole targeting (NASA SVS 14146) ===== -->
-<!-- reticle on the shadow -->
-<g transform="translate(960,540)" fill="none" stroke="#5EEAD4">
-  <circle r="202" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="90 40 20 40 160 60" filter="url(#glow)"/>
-  <circle r="218" stroke-opacity=".3" stroke-dasharray="2 8"/>
-  <path d="M0 -202v-26M0 202v26M-202 0h-26M202 0h26" stroke-width="2" stroke-opacity=".7"/>
-  <path d="M-150.1 -135.2A202 202 0 0 1 -101.0 -174.9" stroke="#FFB86B" stroke-width="3" filter="url(#glow)"/>
-  <path d="M150.1 135.2A202 202 0 0 1 101.0 174.9" stroke="#FFB86B" stroke-width="3" filter="url(#glow)"/>
+<!-- ===== Saturn targeting ===== -->
+<!-- tight reticle on the globe -->
+<g transform="translate(952,503)" fill="none" stroke="#5EEAD4">
+  <circle r="248" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="90 40 20 40 160 60" filter="url(#glow)"/>
+  <circle r="264" stroke-opacity=".3" stroke-dasharray="2 8"/>
+  <path d="M0 -248v-26M0 248v26M-248 0h-26M248 0h26" stroke-width="2" stroke-opacity=".7"/>
+  <path d="M-184.3 -165.9A248 248 0 0 1 -124.0 -214.8" stroke="#FFB86B" stroke-width="3" filter="url(#glow)"/>
+  <path d="M184.3 165.9A248 248 0 0 1 124.0 214.8" stroke="#FFB86B" stroke-width="3" filter="url(#glow)"/>
 </g>
-<!-- accretion-disk plane guides -->
-<g transform="translate(960,556) rotate(0)" fill="none">
-  <ellipse rx="830" ry="78" stroke="#FFB86B" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="5 18"/>
-  <ellipse rx="880" ry="104" stroke="#5EEAD4" stroke-opacity=".22" stroke-width="1"/>
-  <path d="M-880 0h-30M880 0h30" stroke="#5EEAD4" stroke-opacity=".6" stroke-width="2"/>
+<!-- ring-plane orbit guides, tilted with the rings -->
+<g transform="translate(952,503) rotate(31)" fill="none">
+  <ellipse rx="560" ry="145" stroke="#FFB86B" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="5 18"/>
+  <ellipse rx="600" ry="165" stroke="#5EEAD4" stroke-opacity=".22" stroke-width="1"/>
+  <path d="M-600 0h-36M600 0h36" stroke="#5EEAD4" stroke-opacity=".6" stroke-width="2"/>
 </g>
 <!-- outer range ring -->
-<circle cx="960" cy="540" r="600" fill="none" stroke="#5EEAD4" stroke-opacity=".12" stroke-dasharray="1 9"/>
+<circle cx="952" cy="503" r="600" fill="none" stroke="#5EEAD4" stroke-opacity=".12" stroke-dasharray="1 9"/>
 
 <!-- callout: target -->
 <g class="m" font-size="13" letter-spacing="3">
-  <path d="M1107 373L1220 220H1500" stroke="#FFB86B" stroke-opacity=".85" fill="none"/>
-  <circle cx="1107" cy="373" r="4.5" fill="#FFB86B" filter="url(#glow)"/>
-  <text x="1232" y="208" class="d" font-size="20" fill="#FFB86B" letter-spacing="5">TARGET · BLACK HOLE</text>
-  <text x="1232" y="244" fill="#E8EEF8" fill-opacity=".9">EVENT HORIZON · r = 2GM/c²</text>
-  <text x="1232" y="264" fill="#97A6C2">PHOTON RING · LENSED DISK</text>
+  <path d="M1129 355L1220 220H1500" stroke="#FFB86B" stroke-opacity=".85" fill="none"/>
+  <circle cx="1129" cy="355" r="4.5" fill="#FFB86B" filter="url(#glow)"/>
+  <text x="1232" y="208" class="d" font-size="20" fill="#FFB86B" letter-spacing="5">TARGET · SATURN</text>
+  <text x="1232" y="244" fill="#E8EEF8" fill-opacity=".9">DIST 9.58 AU · R 58,232 km</text>
+  <text x="1232" y="264" fill="#97A6C2">AXIAL TILT 26.7° · RING PLANE</text>
 </g>
 <!-- callout: rings -->
 <g class="m" font-size="13" letter-spacing="3" text-anchor="end">
-  <path d="M560 522L440 250H200" stroke="#5EEAD4" stroke-opacity=".7" fill="none"/>
-  <circle cx="560" cy="522" r="4.5" fill="#5EEAD4" filter="url(#glow)"/>
-  <text x="430" y="238" class="d" font-size="19" fill="#5EEAD4" letter-spacing="5">ACCRETION DISK</text>
-  <text x="430" y="274" fill="#97A6C2">DOPPLER BEAMED · ISCO 6 GM/c²</text>
+  <path d="M541 256L460 250H200" stroke="#5EEAD4" stroke-opacity=".7" fill="none"/>
+  <circle cx="541" cy="256" r="4.5" fill="#5EEAD4" filter="url(#glow)"/>
+  <text x="430" y="238" class="d" font-size="19" fill="#5EEAD4" letter-spacing="5">RING SYSTEM A–D</text>
+  <text x="430" y="274" fill="#97A6C2">CASSINI DIVISION · 4,800 km</text>
 </g>
 
 <!-- left panel: chrono + telemetry -->
@@ -168,7 +168,7 @@ svg{display:block}
   <use href="#mark" x="20" y="18" width="20" height="20"/>
   <text x="48" y="33" class="m" font-size="13" fill="#97A6C2" letter-spacing="4">OBSERVER // LOCAL</text>
   <path d="M20 46H360" stroke="#1F2C47"/>
-  <text x="20" y="76" class="m" font-size="13" fill="#E8EEF8" fill-opacity=".9" letter-spacing="2">SOL III · ICRS · EPOCH J2000</text>
+  <text x="20" y="76" class="m" font-size="13" fill="#E8EEF8" fill-opacity=".9" letter-spacing="2">LAT 37°58′N · LON 34°41′E</text>
 </g>
 
 <!-- auth emblem above the password field -->
@@ -191,7 +191,7 @@ svg{display:block}
   <text x="1066.7" y="20" text-anchor="middle">16h</text><text x="1333.3" y="20" text-anchor="middle">20h</text>
   <text x="1600" y="20" text-anchor="middle">24h</text>
 </g>
-<text x="72" y="990" class="m" font-size="11" fill="#97A6C2" fill-opacity=".8" letter-spacing="3">OPENATLAS LINUX · BUILT ON FEDORA</text>
+<text x="72" y="990" class="m" font-size="11" fill="#97A6C2" fill-opacity=".8" letter-spacing="3">OPENATLAS · OPEN-SOURCE SKY TOOLS</text>
 
 <!-- Dec scale right edge -->
 <g transform="translate(1880,300)" class="m" font-size="11" fill="#97A6C2" text-anchor="end">

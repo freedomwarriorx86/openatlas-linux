@@ -2,7 +2,7 @@
 # Rebuild the OpenAtlas lock screen image: render hud.html (transparent) and composite onto the base photo.
 set -e
 D=$(cd "$(dirname "$0")" && pwd)
-BASE=${1:-/usr/share/backgrounds/openatlas/black-hole.png}
+BASE=${1:-/usr/share/backgrounds/openatlas/saturn-cassini.jpg}
 OUT=$HOME/.config/hypr/images/openatlas-lock.png
 T=$(mktemp -d)
 google-chrome --headless=new --disable-gpu --no-first-run --user-data-dir="$T/prof" --hide-scrollbars \

@@ -4,11 +4,16 @@
 # that partition, so "/boot/vmlinuz-..." must become "/vmlinuz-...". Found in the 2026-12-06 test.
 #   fix-boot-entries <target root>
 root=${1:?usage: fix-boot-entries <target root>}
-mountpoint -q "$root/boot" || exit 0
-for f in "$root"/boot/loader/entries/*.conf; do
-  [ -f "$f" ] || continue
-  sed -i -E 's#^(linux|initrd)([[:space:]]+)/boot/#\1\2/#' "$f"
-done
+if mountpoint -q "$root/boot"; then
+  for f in "$root"/boot/loader/entries/*.conf; do
+    [ -f "$f" ] || continue
+    sed -i -E 's#^(linux|initrd)([[:space:]]+)/boot/#\1\2/#' "$f"
+  done
+fi
+
+# Hide GRUB's text menu like Fedora does: it only appears if the previous boot failed
+# (hold Esc or F8 to see it anyway).
+grub2-editenv "$root/boot/grub2/grubenv" set menu_auto_hide=1 2>/dev/null || :
 
 # Register the installed system with the firmware as "OpenAtlas". Without this the firmware has
 # to find the disk on its own, and shim's fallback names the entry "Fedora".

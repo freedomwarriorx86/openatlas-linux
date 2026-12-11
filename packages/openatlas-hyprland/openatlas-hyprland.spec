@@ -1,6 +1,6 @@
 Name:           openatlas-hyprland
 Version:        1.0.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        OpenAtlas Hyprland desktop (configs and dependencies)
 License:        MIT
 URL:            https://github.com/freedomwarriorx86/openatlas-linux
@@ -37,7 +37,7 @@ Requires:       gnome-keyring
 Requires:       qt6ct
 # look
 Requires:       openatlas-fonts
-Requires:       openatlas-backgrounds
+Requires:       openatlas-backgrounds >= 1.0.0-3
 Requires:       openatlas-logos
 Requires:       fontawesome-fonts-all
 Requires:       google-noto-emoji-fonts
