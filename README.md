@@ -3,6 +3,10 @@
 A free (as in freedom) Fedora-based distribution for developers and gamers.
 Space-themed, no corporate affiliation, built on Fedora 45.
 
+**Status:** in development, with no public download yet. [Project page](https://freedomwarriorx86.github.io/openatlas-site/linux/)
+
+![The OpenAtlas Hyprland desktop](docs/desktop.jpg)
+
 | Edition   | Desktop                                   | Login screen        |
 |-----------|-------------------------------------------|---------------------|
 | Hyprland  | The OpenAtlas Hyprland desktop (flagship) | SDDM, OpenAtlas theme |
@@ -66,7 +70,7 @@ then run `packages/openatlas-calamares/gen-toolkit-pages.py` to refresh the inst
 
 OpenAtlas is *based on* Fedora but is not Fedora: Fedora's trademarked release and
 logo packages are replaced by `openatlas-release` (forked from `generic-release`)
-and `openatlas-logos`. OpenAtlas packaging is MIT; bundled art and fonts keep
+and `openatlas-logos`. OpenAtlas packaging is MIT (see [LICENSE](LICENSE)); bundled art and fonts keep
 their own licences (see each package).
 
 ## Testing
