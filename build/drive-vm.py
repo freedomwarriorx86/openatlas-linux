@@ -11,6 +11,8 @@ click and type through QEMU's QMP socket. Opens no window and needs no root.
   build/drive-vm.py type "some text" [--tr]   (--tr: guest keyboard is Turkish Q)
   build/drive-vm.py key ret | tab | esc | ctrl-alt-t | meta-ret ...
   build/drive-vm.py stop
+
+OA_SSH_PORT=2223 forwards that port to the guest (start sshd there first); OA_VM_RAM=6G sets its memory.
 """
 import glob, json, os, socket, subprocess, sys, time
 
@@ -18,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, "_build")
 SOCK, PID = os.path.join(B, "drive.qmp"), os.path.join(B, "drive.pid")
 SIZE = os.path.join(B, "drive.size")
+SSH = os.environ.get("OA_SSH_PORT")  # forward this port on 127.0.0.1 to the guest's sshd
 
 
 def firmware():
@@ -39,10 +42,10 @@ def start(ed, with_iso=True, fresh=True):
         subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disk, "40G"], check=True)
         subprocess.run(["cp", vars_src, vars_], check=True)
     cmd = ["nice", "-n", "10", "qemu-system-x86_64", "-enable-kvm", "-machine", "q35", "-cpu", "host",
-           "-smp", "4", "-m", "4G",
+           "-smp", "4", "-m", os.environ.get("OA_VM_RAM", "4G"),
            "-drive", f"if=pflash,format=raw,readonly=on,file={code}", "-drive", f"if=pflash,format=raw,file={vars_}",
            "-drive", f"file={disk},if=virtio", "-device", "virtio-vga", "-device", "qemu-xhci", "-device", "usb-tablet",
-           "-device", "usb-kbd", "-display", "none", "-nic", "user,model=virtio-net-pci",
+           "-device", "usb-kbd", "-display", "none", "-nic", "user,model=virtio-net-pci" + (f",hostfwd=tcp:127.0.0.1:{SSH}-:22" if SSH else ""),
            "-qmp", f"unix:{SOCK},server,nowait", "-daemonize", "-pidfile", PID]
     if with_iso:
         cmd[cmd.index("-display"):cmd.index("-display")] = ["-cdrom", glob.glob(os.path.join(B, f"iso-{ed}", "*.iso"))[0], "-boot", "order=dc"]

@@ -1,0 +1,46 @@
+#!/usr/bin/bash
+# Start the OpenAtlas installer (classic Anaconda) from the live session.
+# A shorter version of Fedora's liveinst (Red Hat, Inc., GPL-2.0-or-later), which always opens
+# the web interface when anaconda-live is installed.
+
+# --- as the live user: keep the display settings, then become root ---
+if [ "$(id -u)" -ne 0 ]; then
+    keep=()
+    for v in DISPLAY WAYLAND_DISPLAY XDG_RUNTIME_DIR XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE DBUS_SESSION_BUS_ADDRESS; do
+        [ -n "${!v:-}" ] && keep+=("$v=${!v}")
+    done
+    [ -z "${WAYLAND_DISPLAY:-}" ] && command -v xhost >/dev/null && xhost +si:localuser:root >/dev/null
+    # no exec: pkexec refuses to run when its parent has exited, and menu launchers exit at once
+    pkexec env "${keep[@]}" "$0" "$@"
+    exit $?
+fi
+
+[ -n "${WAYLAND_DISPLAY:-}" ] && [ "${WAYLAND_DISPLAY#/}" = "$WAYLAND_DISPLAY" ] && export WAYLAND_DISPLAY="$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+[ -z "${WAYLAND_DISPLAY:-}" ] && export GDK_BACKEND=x11
+# Own settings folder, so the installer looks the same on every desktop
+export HOME=/root XDG_CONFIG_HOME=/run/openatlas/config GTK_THEME=Adwaita
+mkdir -p "$XDG_CONFIG_HOME/gtk-3.0"
+printf '[Settings]\ngtk-icon-theme-name=Adwaita\n' > "$XDG_CONFIG_HOME/gtk-3.0/settings.ini"
+export PATH=/usr/sbin:/usr/bin:$PATH
+
+mkdir -p /run/anaconda /run/openatlas
+exec 9>/run/anaconda/openatlas-install.lock
+if ! flock -n 9; then
+    echo "The installer is already running." >&2
+    exit 0
+fi
+
+ANACONDA_PRODUCTNAME=$(. /etc/os-release; echo "$NAME")
+ANACONDA_PRODUCTVERSION=$(. /etc/os-release; echo "$VERSION_ID")
+export ANACONDA_PRODUCTNAME ANACONDA_PRODUCTVERSION ANACONDA_ISFINAL=true
+
+for m in raid0 raid1 raid5 raid6 raid456 raid10 dm-mod dm-zero dm-mirror dm-snapshot dm-multipath dm-round-robin \
+         vfat dm-crypt cbc sha256 lrw xts; do modprobe "$m" 2>/dev/null; done
+
+selinux=$(getenforce 2>/dev/null)
+[ "$selinux" = Enforcing ] && setenforce 0
+anaconda-cleanup anaconda --liveinst --graphical
+anaconda --liveinst --graphical "$@"
+ret=$?
+[ "$selinux" = Enforcing ] && setenforce 1
+exit $ret

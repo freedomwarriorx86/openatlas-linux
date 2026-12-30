@@ -9,19 +9,18 @@ Space-themed, no corporate affiliation, built on Fedora 45.
 
 | Edition   | Desktop                                   | Login screen        |
 |-----------|-------------------------------------------|---------------------|
-| KDE       | KDE Plasma, Breeze Dark (flagship)        | Plasma Login Manager |
+| KDE       | KDE Plasma, Breeze in neutral greys (flagship) | Plasma Login Manager |
 | XFCE      | XFCE                                      | LightDM             |
 | GNOME     | GNOME, dark + teal accent                 | GDM                 |
 | Hyprland  | Paused for now, see [Credits](#credits)   | SDDM, OpenAtlas theme |
 
-Every edition uses the same graphical installer (Calamares) with two extra pages:
+Every edition uses the same graphical installer: Fedora's classic Anaconda, where
+everything is on one menu, with an OpenAtlas theme and one extra page:
 
 - **Toolkits**: optional bundles (Gaming, Development, Creative, Science & Space,
   Virtualization, Office, Multimedia, NVIDIA driver). They install on first boot
-  when the computer is online.
-- **Software freedom**: "free software only" (the default) or "also allow
-  proprietary apps" (Steam, Discord, the NVIDIA driver). OpenAtlas itself is
-  always 100% free software; proprietary parts are opt-in and clearly labelled.
+  when the computer is online. "Also allow proprietary apps" (Steam, Discord, the
+  NVIDIA driver) is off by default. OpenAtlas itself is always 100% free software.
 
 After installation: run `atlas-toolkit list`, `atlas-toolkit install gaming` or
 open the **OpenAtlas Toolkits** app.
@@ -40,7 +39,8 @@ packages/          one directory + .spec per RPM
   bibata-cursor-themes    cursor theme (not in Fedora)
   openatlas-hyprland      the Hyprland desktop (paused, see its CREDITS.md)
   openatlas-toolkits      atlas-toolkit CLI/GUI, toolkit definitions, first-boot service
-  openatlas-calamares     installer settings, toolkit pages, branding, live-session hooks
+  openatlas-kde           KDE Plasma defaults: colours, panel, cursor
+  openatlas-anaconda      installer: profile, theme, Toolkits page, live-session hooks
 kickstarts/        openatlas-base.ks + one per edition
 build/             vm.sh (host side), native-build.sh (inside the VM), test-vm.sh
 ```
@@ -63,8 +63,8 @@ build/test-vm.sh kde               # boot the ISO in QEMU (UEFI) with a blank di
 Inside the VM the work is done by `build/native-build.sh`.
 
 Changing art: edit `branding/render.py`, run `python3 branding/render.py`, commit
-`branding/out/`. Changing toolkits: edit `packages/openatlas-toolkits/toolkits/*.toolkit`,
-then run `packages/openatlas-calamares/gen-toolkit-pages.py` to refresh the installer pages.
+`branding/out/`. Changing toolkits: edit `packages/openatlas-toolkits/toolkits/*.toolkit`;
+the installer page and the app read them directly.
 
 ## Trademarks and licences
 

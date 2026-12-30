@@ -283,7 +283,7 @@ def main(argv):
         check(a.names); need_root(argv)
         do_remove(tks, a.names)
     elif a.cmd == "queue":
-        # Also called by the installer with raw Calamares values, e.g.
+        # Also called by the installer with its own values, e.g.
         #   queue --from-installer "gaming,development" "nonfree"
         words = [w for n in a.names for w in n.replace(",", " ").split()]
         nonfree = a.nonfree or "nonfree" in words

@@ -3,3 +3,4 @@ repo/
 upstream/
 *.iso
 _build-rpms.log
+__pycache__/

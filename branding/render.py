@@ -80,21 +80,6 @@ def targets():
     t["brand/openatlas-lockup-dark.png"] = (1200, 300, "space", lockup(180, "free as in freedom"))
     t["brand/openatlas-stack.png"] = (600, 600, "", stack(300))
     t["brand/plymouth-logo.png"] = (520, 140, "", lockup(110))
-    t["brand/calamares-welcome.png"] = (800, 260, "", lockup(150, "free as in freedom"))
-    # --- installer cards (Calamares packagechooser screenshots) ---
-    cards = {"none": ("Just the desktop", "add toolkits later"), "gaming": ("Gaming", "lutris · heroic · wine · gamescope"),
-             "development": ("Development", "c · python · go · rust · node · podman"),
-             "creative": ("Creative", "gimp · krita · blender · obs"), "science": ("Science & Space", "stellarium · kstars · astropy"),
-             "virtualization": ("Virtualization", "kvm · libvirt · virt-manager"), "office": ("Office", "libreoffice · thunderbird"),
-             "multimedia": ("Multimedia", "ffmpeg-free · gstreamer · vlc"), "nvidia": ("NVIDIA driver", "proprietary · rpm fusion"),
-             "freedom-free": ("Free software only", "free as in freedom"), "freedom-nonfree": ("+ Proprietary apps", "steam · discord · nvidia")}
-    for k, (title, sub) in cards.items():
-        name = k if k.startswith("freedom") else f"toolkit-{k}"
-        accent = AMBER if k in ("nvidia", "freedom-nonfree") else TEAL
-        t[f"calamares/{name}.png"] = (640, 360, "space",
-            f'<div style="display:flex;flex-direction:column;align-items:center;gap:22px">{mark(84)}'
-            f'<div class="word" style="font-size:40px">{title}</div>'
-            f'<div class="sub" style="font-size:15px;color:{accent}">{sub}</div></div>')
     return t
 
 def render(path, spec):

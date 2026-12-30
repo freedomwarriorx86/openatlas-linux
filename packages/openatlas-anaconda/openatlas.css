@@ -1,0 +1,53 @@
+/* OpenAtlas look for the classic Anaconda installer.
+ * Anaconda's icons, links and warnings are drawn for a light page, so the page stays light, as it
+ * always was in Fedora; the sidebar and top bar are OpenAtlas black. Flat colours, one accent. */
+@define-color oa_side   #0b0c0d;
+@define-color oa_accent #23776c;
+/* Adwaita's selection blue */
+@define-color theme_selected_bg_color #23776c;
+@define-color theme_unfocused_selected_bg_color #23776c;
+
+.logo-sidebar {
+    background-color: @oa_side;
+    background-image: none;
+}
+.logo {
+    background-image: url('/usr/share/anaconda/pixmaps/sidebar-logo.png');
+    background-position: 50% 28px;
+    background-repeat: no-repeat;
+    background-size: 72px;
+}
+.product-logo { background-image: none; }
+
+AnacondaSpokeWindow #nav-box {
+    background-color: @oa_side;
+    background-image: none;
+    color: #ffffff;
+}
+
+AnacondaSpokeSelector:focus, AnacondaSpokeSelector:selected,
+AnacondaMountpointSelector:selected, AnacondaDiskOverview:focus { background-color: alpha(@oa_accent, .16); color: #2e3436; }
+#anaconda-spoke-selector-title, #anaconda-spoke-selector-status { color: #2e3436; }
+#anaconda-spoke-selector-status:indeterminate { color: #b81414; }
+entry:focus { border-color: @oa_accent; box-shadow: inset 0 0 0 1px @oa_accent; }
+
+button.suggested-action {
+    background-image: none;
+    background-color: @oa_accent;
+    border-color: shade(@oa_accent, .8);
+    color: #ffffff;
+    text-shadow: none;
+}
+button.suggested-action:hover { background-color: shade(@oa_accent, 1.12); }
+button.suggested-action:disabled { background-color: #e4e4e4; border-color: #cfcfcf; color: #8a8a8a; }
+
+row:selected, treeview.view:selected, .view:selected, entry selection {
+    background-color: @oa_accent;
+    color: #ffffff;
+}
+check:checked, radio:checked, switch:checked {
+    background-image: none;
+    background-color: @oa_accent;
+    border-color: shade(@oa_accent, .8);
+}
+progressbar progress { background-image: none; background-color: @oa_accent; border-color: @oa_accent; }

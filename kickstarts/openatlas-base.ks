@@ -77,12 +77,12 @@ bibata-cursor-themes
 -fedora-workstation-repositories
 -desktop-backgrounds-*
 -gnome-initial-setup
--anaconda*
+-anaconda-live
+-anaconda-webui
 -initial-setup*
 
-# graphical installer (removed from the installed system by Calamares)
-calamares
-openatlas-calamares
+# graphical installer (removes itself from the installed system)
+openatlas-anaconda
 
 # everyday tools on every edition
 firefox

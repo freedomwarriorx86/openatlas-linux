@@ -1,0 +1,8 @@
+[General]
+ColorScheme=OpenAtlasDark
+
+[KDE]
+LookAndFeelPackage=org.openatlas.desktop
+
+[Icons]
+Theme=breeze-dark

@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "The OpenAtlas Project" }],
+        "Description": "Breeze in neutral greys with a plain panel",
+        "Id": "org.openatlas.desktop",
+        "License": "MIT",
+        "Name": "OpenAtlas",
+        "Website": "https://github.com/freedomwarriorx86/openatlas-linux"
+    }
+}

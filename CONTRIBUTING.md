@@ -13,7 +13,7 @@ You can write in English or Turkish.
 
 ## Where things are
 
-- Toolkits: `packages/openatlas-toolkits/toolkits/*.toolkit`. After a change, run `packages/openatlas-calamares/gen-toolkit-pages.py`.
+- Toolkits: `packages/openatlas-toolkits/toolkits/*.toolkit`. The installer page and the app read them directly.
 - Artwork: `branding/render.py`, which writes `branding/out/`.
 - Packages: one folder with a `.spec` each under `packages/`.
 

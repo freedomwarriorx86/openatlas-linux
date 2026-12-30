@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Install OpenAtlas
+GenericName=System installer
+Comment=Install OpenAtlas to this computer
+Exec=openatlas-install
+Icon=openatlas-logo-icon
+Terminal=false
+Categories=System;
+Keywords=installer;anaconda;system;
+X-GNOME-Autostart-enabled=false
+StartupWMClass=liveinst

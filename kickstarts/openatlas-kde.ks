@@ -6,6 +6,8 @@
 @kde-apps
 @kde-media
 -plasma-welcome-fedora
+# look for new users: colours, panel, cursor
+openatlas-kde
 %end
 
 %post
@@ -13,18 +15,6 @@ cat > /etc/sysconfig/livesys << LIVESYS
 livesys_session="kde"
 LIVESYS
 
-# OpenAtlas look for new users: Breeze Dark, OpenAtlas wallpaper, Bibata cursor
-cat >> /etc/xdg/kdeglobals << KDEG
-[KDE]
-LookAndFeelPackage=org.kde.breezedark.desktop
-
-[Icons]
-Theme=breeze-dark
-KDEG
-cat > /etc/xdg/kcminputrc << KCM
-[Mouse]
-cursorTheme=Bibata-Modern-Classic
-KCM
 # default Plasma wallpaper -> OpenAtlas black hole
 main=/usr/share/plasma/wallpapers/org.kde.image/contents/config/main.xml
 if [ -f "$main" ]; then
