@@ -5,3 +5,5 @@ Exec=openatlas-welcome --first-run
 Icon=openatlas-logo-icon
 NoDisplay=true
 X-GNOME-Autostart-enabled=true
+# KDE has its own Welcome Center (introduction in openatlas-kde)
+NotShowIn=KDE;

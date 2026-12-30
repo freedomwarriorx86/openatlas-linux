@@ -20,19 +20,12 @@ STATE_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~
 SEEN = os.path.join(STATE_DIR, "welcome-seen")
 ALWAYS = os.path.join(STATE_DIR, "welcome-at-login")
 
+# Plain Adwaita dark; only the keys and the grey text need styling.
 CSS = b"""
-window.openatlas, .openatlas preferencespage { background-color: #060912; }
-.openatlas list.boxed-list { background-color: #0B1222; }
-.openatlas .title-1 { font-family: "Unbounded"; font-weight: 600; letter-spacing: -0.02em; }
-.openatlas .lead { color: #97A6C2; font-size: 1.05em; }
 .openatlas .keycap {
-  font-family: "Departure Mono", monospace; font-size: 0.92em;
-  padding: 2px 8px; border-radius: 6px;
-  background-color: #0B1222; color: #EAF0FB; border: 1px solid #1F2C47;
+  font-family: monospace; font-size: 0.92em; padding: 1px 7px; border-radius: 4px;
+  background-color: alpha(currentColor, 0.08); border: 1px solid alpha(currentColor, 0.18);
 }
-.openatlas .hint { color: #97A6C2; font-size: 0.92em; }
-.openatlas button.suggested-action { background-color: #5EEAD4; color: #06231F; }
-.openatlas preferencesgroup > box > box > list { background-color: #0B1222; }
 """
 
 # Shortcuts of the OpenAtlas Hyprland desktop (packages/openatlas-hyprland/skel/.config/hypr/hyprland.lua)
@@ -52,7 +45,7 @@ def keycaps(keys):
     box = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
     for i, k in enumerate(keys):
         if i:
-            box.append(Gtk.Label(label="+", css_classes=["hint"]))
+            box.append(Gtk.Label(label="+", css_classes=["dim-label"]))
         box.append(Gtk.Label(label=k, css_classes=["keycap"]))
     return box
 
@@ -73,19 +66,19 @@ class Welcome(Adw.Application):
         css.load_from_data(CSS)
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
-        win = Adw.ApplicationWindow(application=app, title="Welcome to OpenAtlas", default_width=640, default_height=720)
+        win = Adw.ApplicationWindow(application=app, title="Welcome to OpenAtlas", default_width=600, default_height=700 if is_hyprland() else 500)
         win.add_css_class("openatlas")
         page = Adw.PreferencesPage()
 
         head = Adw.PreferencesGroup()
         top = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_top=12, margin_bottom=6)
         logo = Gtk.Image.new_from_icon_name("openatlas-logo-icon")
-        logo.set_pixel_size(64)
+        logo.set_pixel_size(48)
         logo.set_halign(Gtk.Align.START)
         top.append(logo)
-        top.append(Gtk.Label(label="Welcome to OpenAtlas", xalign=0, css_classes=["title-1"]))
+        top.append(Gtk.Label(label="Welcome to OpenAtlas", xalign=0, css_classes=["title-2"]))
         top.append(Gtk.Label(label="Everything here is free software: you can use it, read it, share it and change it. "
-                                   "Here is how to find your way around.", xalign=0, wrap=True, css_classes=["lead"]))
+                                   "Here is how to find your way around.", xalign=0, wrap=True, css_classes=["dim-label"]))
         head.add(top)
         page.add(head)
 
@@ -117,12 +110,14 @@ class Welcome(Adw.Application):
         again = Adw.SwitchRow(title="Show this window at every login", active=os.path.exists(ALWAYS))
         again.connect("notify::active", self.on_again)
         end.add(again)
-        go = Gtk.Button(label="Get started", halign=Gtk.Align.END, margin_top=12, css_classes=["suggested-action", "pill"])
+        go = Gtk.Button(label="Close", halign=Gtk.Align.END, margin_top=12, css_classes=["suggested-action"])
         go.connect("clicked", lambda *_: win.close())
         end.add(go)
         page.add(end)
 
-        win.set_content(page)
+        view = Adw.ToolbarView(content=page)
+        view.add_top_bar(Adw.HeaderBar())
+        win.set_content(view)
         os.makedirs(STATE_DIR, exist_ok=True)
         open(SEEN, "a").close()
         if self.show:
