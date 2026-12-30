@@ -24,7 +24,7 @@ $D click 1199 706 >/dev/null                                      # Begin Instal
 w 300; shot 06-finished
 $D stop; w 10
 $D boot-disk "$ED" >/dev/null; w 90; shot 07-first-boot
-$D click 257 503 >/dev/null; $D type 'atlas-test-9
+$D key ret >/dev/null; w 3; $D type 'atlas-test-9
 ' >/dev/null; w 15; shot 08-login-15s
 w 15; shot 09-login-30s
 w 60; shot 10-login-90s

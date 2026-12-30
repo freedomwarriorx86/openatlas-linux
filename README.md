@@ -22,6 +22,8 @@ everything is on one menu, with an OpenAtlas theme and one extra page:
   when the computer is online. "Also allow proprietary apps" (Steam, Discord, the
   NVIDIA driver) is off by default. OpenAtlas itself is always 100% free software.
 
+![The installer's main menu](docs/installer.jpg)
+
 After installation: run `atlas-toolkit list`, `atlas-toolkit install gaming` or
 open the **OpenAtlas Toolkits** app.
 

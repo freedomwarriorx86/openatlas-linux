@@ -77,7 +77,7 @@ class Welcome(Adw.Application):
         logo.set_halign(Gtk.Align.START)
         top.append(logo)
         top.append(Gtk.Label(label="Welcome to OpenAtlas", xalign=0, css_classes=["title-2"]))
-        top.append(Gtk.Label(label="Everything here is free software: you can use it, read it, share it and change it. "
+        top.append(Gtk.Label(label="OpenAtlas is free software: you can use it, read it, share it and change it. "
                                    "Here is how to find your way around.", xalign=0, wrap=True, css_classes=["dim-label"]))
         head.add(top)
         page.add(head)
@@ -110,9 +110,6 @@ class Welcome(Adw.Application):
         again = Adw.SwitchRow(title="Show this window at every login", active=os.path.exists(ALWAYS))
         again.connect("notify::active", self.on_again)
         end.add(again)
-        go = Gtk.Button(label="Close", halign=Gtk.Align.END, margin_top=12, css_classes=["suggested-action"])
-        go.connect("clicked", lambda *_: win.close())
-        end.add(go)
         page.add(end)
 
         view = Adw.ToolbarView(content=page)
