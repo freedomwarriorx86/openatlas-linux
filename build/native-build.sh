@@ -39,7 +39,7 @@ rpms)
                                      openatlas-toolkits-firstboot.service 90-openatlas-toolkits.preset openatlas-toolkits.spec
   tarpkg openatlas-xfce        1.0.0 skel openatlas-xfce.spec
   tarpkg openatlas-welcome     1.0.0 openatlas-welcome openatlas-welcome.desktop openatlas-welcome-autostart.desktop openatlas-welcome.spec
-  tarpkg openatlas-anaconda    1.0.0 addon live openatlas.conf openatlas.css openatlas-install liveinst.desktop 90-openatlas.ks openatlas-anaconda.spec
+  tarpkg openatlas-anaconda    1.0.0 addon live openatlas.conf openatlas.css openatlas-install liveinst.desktop openatlas-post.ks openatlas-anaconda.spec
   tarpkg openatlas-kde         1.0.0 lnf OpenAtlasDark.colors kdeglobals kcminputrc openatlas-kde.spec
   tar -C "$ROOT/branding" -czf "$SRC/openatlas-branding-1.0.0.tar.gz" out
   for d in "$ROOT"/packages/*/; do find "$d" -maxdepth 1 -type f ! -name '*.spec' -exec cp {} "$SRC/" \; ; done

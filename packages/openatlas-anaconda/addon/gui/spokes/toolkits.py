@@ -2,7 +2,7 @@
 """Toolkits: pick optional bundles of apps, and whether they may include proprietary parts.
 
 The choice is written to /run/openatlas/toolkits (line 1: ids, line 2: free or nonfree).
-post-scripts/90-openatlas.ks queues it on the new system.
+openatlas-post.ks queues it on the new system.
 """
 import configparser
 import glob

@@ -37,10 +37,16 @@ export ANACONDA_PRODUCTNAME ANACONDA_PRODUCTVERSION ANACONDA_ISFINAL=true
 for m in raid0 raid1 raid5 raid6 raid456 raid10 dm-mod dm-zero dm-mirror dm-snapshot dm-multipath dm-round-robin \
          vfat dm-crypt cbc sha256 lrw xts; do modprobe "$m" 2>/dev/null; done
 
+# Our steps after the install. Anaconda 45 ignores /usr/share/anaconda/post-scripts (its scripts service
+# never gets them), but it does read this file.
+defaults=/usr/share/anaconda/interactive-defaults.ks post=/usr/share/anaconda/openatlas-post.ks
+grep -qsF "%include $post" "$defaults" || echo "%include $post" >> "$defaults"
+
 selinux=$(getenforce 2>/dev/null)
 [ "$selinux" = Enforcing ] && setenforce 0
-anaconda-cleanup anaconda --liveinst --graphical
-anaconda --liveinst --graphical "$@"
+# 9>&-: background services that outlive a crash must not keep the lock
+anaconda-cleanup anaconda --liveinst --graphical 9>&-
+anaconda --liveinst --graphical "$@" 9>&-
 ret=$?
 [ "$selinux" = Enforcing ] && setenforce 1
 exit $ret

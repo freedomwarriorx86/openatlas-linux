@@ -28,7 +28,7 @@ OpenAtlas profile, theme and a Toolkits page. Only needed on live media.
 %install
 install -Dpm 0644 openatlas.conf %{buildroot}%{_sysconfdir}/anaconda/profile.d/openatlas.conf
 install -Dpm 0644 openatlas.css %{buildroot}%{_datadir}/anaconda/pixmaps/openatlas.css
-install -Dpm 0644 90-openatlas.ks %{buildroot}%{_datadir}/anaconda/post-scripts/90-openatlas.ks
+install -Dpm 0644 openatlas-post.ks %{buildroot}%{_datadir}/anaconda/openatlas-post.ks
 install -d %{buildroot}%{_datadir}/anaconda/addons/org_openatlas_toolkits
 cp -a addon/. %{buildroot}%{_datadir}/anaconda/addons/org_openatlas_toolkits/
 install -Dpm 0755 openatlas-install %{buildroot}%{_bindir}/openatlas-install
@@ -41,7 +41,7 @@ install -Dpm 0644 live/livesys-session-extra %{buildroot}%{_sharedstatedir}/live
 %files
 %config(noreplace) %{_sysconfdir}/anaconda/profile.d/openatlas.conf
 %{_datadir}/anaconda/pixmaps/openatlas.css
-%{_datadir}/anaconda/post-scripts/90-openatlas.ks
+%{_datadir}/anaconda/openatlas-post.ks
 %{_datadir}/anaconda/addons/org_openatlas_toolkits/
 %{_bindir}/openatlas-install
 %{_datadir}/applications/liveinst.desktop
