@@ -12,8 +12,9 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 VER=45
 grep -q '^ID=fedora' /etc/os-release || { echo "refusing: not a Fedora build machine" >&2; exit 1; }
 
+# openatlas-hyprland is paused: build it by name (rpms openatlas-hyprland)
 ALL=(openatlas-release openatlas-fonts openatlas-backgrounds openatlas-logos openatlas-plymouth
-     bibata-cursor-themes openatlas-sddm-theme openatlas-hyprland openatlas-toolkits openatlas-calamares openatlas-welcome openatlas-xfce)
+     bibata-cursor-themes openatlas-sddm-theme openatlas-toolkits openatlas-calamares openatlas-welcome openatlas-xfce)
 
 cmd=${1:?usage: native-build.sh setup|rpms|iso|depcheck}; shift
 

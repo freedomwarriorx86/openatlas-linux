@@ -5,7 +5,7 @@
 #   build/install-test.sh hyprland
 # Click positions are for the 1280x800 screen and the Turkish locale the installer picks in QEMU.
 set -euo pipefail
-ED=${1:-hyprland}
+ED=${1:?usage: install-test.sh EDITION (click positions were made for hyprland)}
 cd "$(dirname "$0")/.."
 D=build/drive-vm.py
 w() { local s; s=$(date +%s); until [ $(( $(date +%s) - s )) -ge "$1" ]; do sleep 1; done; }

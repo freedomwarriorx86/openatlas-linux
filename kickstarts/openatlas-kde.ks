@@ -1,4 +1,4 @@
-# OpenAtlas KDE Plasma edition
+# OpenAtlas KDE Plasma edition (flagship)
 %include openatlas-base.ks
 
 %packages

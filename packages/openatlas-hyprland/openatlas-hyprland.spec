@@ -2,7 +2,8 @@ Name:           openatlas-hyprland
 Version:        1.0.0
 Release:        4%{?dist}
 Summary:        OpenAtlas Hyprland desktop (configs and dependencies)
-License:        MIT
+# Partly based on cviper13/dotfiles, which has no licence file: see CREDITS.md. Not in the default build.
+License:        MIT AND LicenseRef-cviper13-dotfiles
 URL:            https://github.com/freedomwarriorx86/openatlas-linux
 Source0:        openatlas-hyprland-%{version}.tar.gz
 BuildArch:      noarch
@@ -44,7 +45,7 @@ Requires:       google-noto-emoji-fonts
 Recommends:     bibata-cursor-themes
 
 %description
-The OpenAtlas flagship desktop: Hyprland with the OpenAtlas Waybar, HUD lock
+The OpenAtlas Hyprland desktop (paused edition): Hyprland with the OpenAtlas Waybar, HUD lock
 screen, idle handling, launcher, notifications and terminal theme. New users
 get it from /etc/skel; existing users can run openatlas-apply-hyprland.
 

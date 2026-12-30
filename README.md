@@ -5,14 +5,14 @@ Space-themed, no corporate affiliation, built on Fedora 45.
 
 **Status:** in development, with no public download yet. [Project page](https://freedomwarriorx86.github.io/openatlas-site/linux/)
 
-![The OpenAtlas Hyprland desktop](docs/desktop.jpg)
+![The OpenAtlas KDE Plasma desktop, running live from the installer image](docs/desktop.jpg)
 
 | Edition   | Desktop                                   | Login screen        |
 |-----------|-------------------------------------------|---------------------|
-| Hyprland  | The OpenAtlas Hyprland desktop (flagship) | SDDM, OpenAtlas theme |
-| KDE       | KDE Plasma, Breeze Dark                   | SDDM, OpenAtlas theme |
+| KDE       | KDE Plasma, Breeze Dark (flagship)        | Plasma Login Manager |
 | XFCE      | XFCE                                      | LightDM             |
 | GNOME     | GNOME, dark + teal accent                 | GDM                 |
+| Hyprland  | Paused for now, see [Credits](#credits)   | SDDM, OpenAtlas theme |
 
 Every edition uses the same graphical installer (Calamares) with two extra pages:
 
@@ -38,7 +38,7 @@ packages/          one directory + .spec per RPM
   openatlas-plymouth      boot splash
   openatlas-sddm-theme    login screen (based on sddm-astronaut-theme, GPL-3)
   bibata-cursor-themes    cursor theme (not in Fedora)
-  openatlas-hyprland      the Hyprland desktop: configs in /etc/skel + dependencies
+  openatlas-hyprland      the Hyprland desktop (paused, see its CREDITS.md)
   openatlas-toolkits      atlas-toolkit CLI/GUI, toolkit definitions, first-boot service
   openatlas-calamares     installer settings, toolkit pages, branding, live-session hooks
 kickstarts/        openatlas-base.ks + one per edition
@@ -55,9 +55,9 @@ livemedia-creator installs packages whose scripts talk to the running kernel
 build/vm.sh start                  # headless Fedora 45 VM (~/VMs/openatlas-builder)
 build/vm.sh setup                  # once: build tools inside the VM
 build/vm.sh rpms                   # build all packages -> VM repo
-build/vm.sh depcheck hyprland      # resolve an edition's packages (fast)
-build/vm.sh iso hyprland           # build ISO in the VM, copy to _build/iso-hyprland/
-build/test-vm.sh hyprland          # boot the ISO in QEMU (UEFI) with a blank disk
+build/vm.sh depcheck kde           # resolve an edition's packages (fast)
+build/vm.sh iso kde                # build ISO in the VM, copy to _build/iso-kde/
+build/test-vm.sh kde               # boot the ISO in QEMU (UEFI) with a blank disk
 ```
 
 Inside the VM the work is done by `build/native-build.sh`.
@@ -71,14 +71,21 @@ then run `packages/openatlas-calamares/gen-toolkit-pages.py` to refresh the inst
 OpenAtlas is *based on* Fedora but is not Fedora: Fedora's trademarked release and
 logo packages are replaced by `openatlas-release` (forked from `generic-release`)
 and `openatlas-logos`. OpenAtlas packaging is MIT (see [LICENSE](LICENSE)); bundled art and fonts keep
-their own licences (see each package).
+their own licences (see each package). The Hyprland configuration is partly based on
+work by cviper13 and is not fully covered by MIT: see
+[its credits](packages/openatlas-hyprland/CREDITS.md).
+
+## Credits
+
+The Hyprland desktop grew out of [cviper13's dotfiles](https://github.com/cviper13/dotfiles).
+Thank you! [What came from where](packages/openatlas-hyprland/CREDITS.md).
 
 ## Testing
 
 ```sh
-build/smoke-vm.sh hyprland            # boot an ISO headlessly, save screenshots to _build/
-build/install-test.sh hyprland        # unattended install to a blank VM disk, then boot it and log in
-build/build-editions.sh hyprland kde  # build several editions and boot-test each
+build/smoke-vm.sh kde                 # boot an ISO headlessly, save screenshots to _build/
+build/install-test.sh hyprland        # unattended install test; written for Hyprland, needs adapting for KDE
+build/build-editions.sh kde xfce      # build several editions and boot-test each
 ```
 
 All of these run QEMU with no window and need no root.
@@ -88,8 +95,9 @@ All of these run QEMU with no window and need no root.
 - [x] First ISO build + VM boot test of every edition (Hyprland, KDE, XFCE, GNOME)
 - [x] Hyprland edition installs end to end and boots on its own
 - [x] First-login Welcome window; Toolkits as a real GTK window
-- [ ] Install-test the KDE, XFCE and GNOME editions
+- [ ] Install-test the KDE edition (flagship), then XFCE and GNOME
 - [ ] Test on real hardware
 - [ ] Publish packages on Copr (set `COPR_OWNER`; `@OWNER@` in openatlas.repo)
 - [ ] OpenAtlas Atomic (bootc image on Fedora Atomic)
 - [ ] OpenAtlas Edu (smartboards, teachers)
+- [ ] Bring back the Hyprland edition

@@ -1,4 +1,4 @@
-# OpenAtlas Hyprland edition (flagship)
+# OpenAtlas Hyprland edition (paused: build packages/openatlas-hyprland by name first)
 %include openatlas-base.ks
 
 %packages
