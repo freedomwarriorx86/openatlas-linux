@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- OpenAtlas XFCE edition: dark theme by default (panel and apps follow it) -->
+<!-- OpenAtlas XFCE edition: dark by default. Greybird-dark is XFCE's own dark theme (panel, apps, window borders). -->
 <channel name="xsettings" version="1.0">
   <property name="Net" type="empty">
-    <property name="ThemeName" type="string" value="Adwaita-dark"/>
+    <property name="ThemeName" type="string" value="Greybird-dark"/>
     <property name="IconThemeName" type="string" value="Adwaita"/>
   </property>
   <property name="Gtk" type="empty">

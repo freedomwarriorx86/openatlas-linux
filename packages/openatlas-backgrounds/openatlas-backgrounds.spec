@@ -1,6 +1,6 @@
 Name:           openatlas-backgrounds
 Version:        1.0.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        OpenAtlas desktop wallpapers
 License:        LicenseRef-NASA-Public-Domain AND CC-BY-4.0
 URL:            https://github.com/freedomwarriorx86/openatlas-linux
@@ -35,7 +35,7 @@ cjxl src/black-hole.png black-hole.jxl -d 1 --quiet
 %install
 d=%{buildroot}%{_datadir}/backgrounds/openatlas
 install -d $d
-install -pm 0644 src/black-hole.png src/cosmic-cliffs.jpg black-hole.jxl $d/
+install -pm 0644 src/black-hole.png src/cosmic-cliffs.jpg src/saturn-cassini.jpg black-hole.jxl $d/
 ln -s black-hole.png $d/default.png
 
 # GNOME

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Live telemetry for the OpenAtlas hyprlock HUD.  Usage: lockinfo.sh <field>
-LON=${OPENATLAS_LON:-$(cat "$HOME/.config/openatlas/longitude" 2>/dev/null || echo 0)}   # degrees east; set in ~/.config/openatlas/longitude
+LON=${OPENATLAS_LON:-$(cat "$HOME/.config/openatlas/longitude" 2>/dev/null || echo 34.68)}   # degrees east (default: Niğde); set in ~/.config/openatlas/longitude
 case "$1" in
   jd)
     awk -v t="$(date -u +%s)" 'BEGIN{printf "JD %.5f", t/86400 + 2440587.5}' ;;
